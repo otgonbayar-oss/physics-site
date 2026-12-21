@@ -13,6 +13,7 @@
       introForgot: 'И-мэйлээ оруулбал нууц үг сэргээх холбоос илгээнэ.', introNew: 'Шинэ нууц үгээ оруулна уу.',
       wait: 'Түр хүлээнэ үү…', confirm: 'Бүртгэл үүслээ. И-мэйлээ шалгаж, баталгаажуулах холбоос дээр дараад нэвтэрнэ үү.',
       sent: 'Холбоос илгээлээ. И-мэйлээ шалгана уу.', saved: 'Нууц үг шинэчлэгдлээ.', bad: 'И-мэйл эсвэл нууц үг буруу байна. Энэ и-мэйлээр бүртгүүлээгүй бол «Бүртгүүлэх» хэсгээр эхлээд бүртгүүлнэ үү.',
+      rate: 'Одоогоор и-мэйл илгээх хязгаарт хүрлээ. Нэг цагийн дараа дахин оролдоно уу.',
       unconfirmed: 'И-мэйл хаяг баталгаажаагүй байна. Ирсэн и-мэйл доторх холбоос дээр дараад дахин нэвтэрнэ үү.',
       off: 'Бүртгэлийн систем хараахан холбогдоогүй байна. Сайтын эзэн README.md дэх зааврын дагуу Supabase төслөө холбох хэрэгтэй.',
       already: 'Та нэвтэрсэн байна.', go: 'Миний ахиц руу очих' },
@@ -22,6 +23,7 @@
       introForgot: 'Enter your email and we will send a link to reset your password.', introNew: 'Enter your new password.',
       wait: 'Please wait…', confirm: 'Account created. Check your email, open the confirmation link, then log in.',
       sent: 'Link sent. Check your email.', saved: 'Password updated.', bad: 'The email or password is wrong. If you have not signed up with this email yet, use Sign up first.',
+      rate: 'The email limit has been reached for now. Please try again in an hour.',
       unconfirmed: 'This email is not confirmed yet. Open the link in the email we sent, then log in again.',
       off: 'Accounts are not connected yet. The site owner needs to connect a Supabase project by following README.md.',
       already: 'You are logged in.', go: 'Go to my progress' }
@@ -99,7 +101,7 @@
         sb.auth.signUp({ email: val(form, 'email'), password: form.elements.password.value,
           options: { data: { full_name: val(form, 'name') }, emailRedirectTo: here() } }).then(function (r) {
           busy(form, false);
-          if (r.error) { msg(r.error.message); return; }
+          if (r.error) { msg(/rate limit/i.test(r.error.message) ? T[PH.lang()].rate : r.error.message); return; }
           if (r.data.session) done(); else { form.reset(); msg(T[PH.lang()].confirm, true); }
         });
       },
@@ -107,7 +109,7 @@
         busy(form, true);
         sb.auth.resetPasswordForEmail(val(form, 'email'), { redirectTo: here() }).then(function (r) {
           busy(form, false);
-          if (r.error) msg(r.error.message); else msg(T[PH.lang()].sent, true);
+          if (r.error) msg(/rate limit/i.test(r.error.message) ? T[PH.lang()].rate : r.error.message); else msg(T[PH.lang()].sent, true);
         });
       },
       newpass: function (_, e, form) {
