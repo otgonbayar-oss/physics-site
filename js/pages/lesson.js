@@ -229,7 +229,7 @@
 
     var next = '<div class="row" style="gap: 16px">' +
       (u.sim ? '<a class="next-card" href="lab.html" style="background: var(--orange-soft)"><div class="k" style="color: var(--orange-ink)">' + esc(t.k26) + '</div><div class="v">' + esc(t.k27) + '</div></a>' : '') +
-      '<a class="next-card" href="' + (u.quiz ? 'quiz.html' : 'lesson.html?mode=slides') + '" data-click="goNext" style="background: var(--blue-soft)">' +
+      '<a class="next-card" href="' + (u.quiz ? 'quiz.html' : c.th === 'A' ? 'theory.html' : 'lesson.html?mode=slides') + '" data-click="goNext" style="background: var(--blue-soft)">' +
       '<div class="k" style="color: var(--blue-dark)">' + esc(u.quiz ? (mn ? 'Дараагийн алхам · Асуултын сан' : 'Next step · Question bank') : (mn ? 'Дараагийн алхам · Онол' : 'Next step · Theory')) + '</div>' +
       '<div class="v">' + esc(u.quiz ? (mn ? c.id + '-ийн асуултуудыг бодох' : 'Practise ' + c.id + ' questions') : (mn ? c.id + '-ийн онолыг бүтнээр унших' : 'Read the full theory for ' + c.id)) + '</div></a></div>';
 
@@ -246,7 +246,7 @@
     var progText = (PH.auth.configured && !PH.auth.profile) ? (mn ? 'Ахицаа хадгалахын тулд нэвтэрнэ үү' : 'Log in to save your progress')
       : mn ? (n + ' хичээлийн ' + doneN + ' нь дууссан') : (doneN + ' of ' + n + ' lessons done');
 
-    return PH.header(state.mode === 'slides' ? 'theory' : 'lesson') +
+    return PH.header('lesson') +
       '<main class="wrap page">' +
       '<div class="col" style="gap: 10px">' + themes + units + '</div>' +
       '<div class="crumb">' + esc(crumb) + '</div>' +
@@ -256,7 +256,7 @@
       '<div class="tabs" role="tablist">' + tabs + '</div>' + tabBody + next + '</div>' +
       '<aside class="split-side card" style="padding: 20px; gap: 8px">' +
       '<div class="col" style="gap: 8px; padding-bottom: 6px">' +
-      '<a href="' + (u.quiz ? 'unit.html' : 'lesson.html?mode=slides') + '" data-click="goNext" style="font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.3; text-decoration: none; color: var(--ink); min-height: 44px; display: flex; align-items: center">' + esc(c.id + ' ' + u.t[l]) + '</a>' +
+      '<a href="' + (u.quiz ? 'unit.html' : c.th === 'A' ? 'theory.html' : 'lesson.html?mode=slides') + '" data-click="goNext" style="font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.3; text-decoration: none; color: var(--ink); min-height: 44px; display: flex; align-items: center">' + esc(c.id + ' ' + u.t[l]) + '</a>' +
       '<div class="bar" aria-hidden="true"><div style="width: ' + Math.round(doneN / n * 100) + '%"></div></div>' +
       '<div class="muted" style="font-size: 14px">' + esc(progText) + '</div></div>' + items + '</aside></div></main>';
   }

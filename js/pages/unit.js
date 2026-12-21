@@ -44,7 +44,7 @@
       '<div class="card col" style="gap: 6px"><h2 class="card-title" style="padding-bottom: 4px">' + esc(t.k14) + '</h2>' +
       u.res.map(function (x) { return '<div style="font-size: 14px; line-height: 1.5" class="muted">' + esc(tr(x, l)) + '</div>'; }).join('') +
       '<div class="row" style="gap: 8px; padding-top: 8px">' +
-      '<a class="btn btn-dark" href="lesson.html?mode=slides">' + esc(t.k3) + '</a>' +
+      '<a class="btn btn-dark" href="theory.html">' + esc(t.k3) + '</a>' +
       '<a class="btn btn-primary" href="quiz.html">' + esc(t.k6) + '</a>' +
       (u.sim ? '<a class="btn btn-outline" href="lab.html">' + esc(t.k15) + '</a>' : '') +
       '</div></div>';

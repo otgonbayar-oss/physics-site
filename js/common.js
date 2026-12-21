@@ -30,11 +30,11 @@
     '<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"></ellipse></svg>';
 
   // Pages of the site. "Course" goes to the unit list on the home page and
-  // "Theory" opens the lesson page in presentation mode.
+  // "Theory" opens the written notes (theory.html).
   var NAV = [
     { key: 'k1', href: 'index.html#units', id: 'course' },
     { key: 'k2', href: 'unit.html', id: 'unit' },
-    { key: 'k3', href: 'lesson.html?mode=slides', id: 'theory' },
+    { key: 'k3', href: 'theory.html', id: 'theory' },
     { key: 'k4', href: 'lesson.html', id: 'lesson' },
     { key: 'k5', href: 'lab.html', id: 'lab' },
     { key: 'k6', href: 'quiz.html', id: 'quiz' }
