@@ -249,7 +249,8 @@ button.lesson-item:hover { background: var(--bg); }
 @media (max-width: 600px) { .user-menu .menu { right: auto; left: 0; } }
 
 .auth-card { max-width: 480px; width: 100%; align-self: center; padding: 28px; gap: 16px; }
-.field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pair .field { flex: 1 1 240px; }
 .field label { font-size: 15px; font-weight: 600; }
 .field input, .field textarea, .field select, .table select { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; width: 100%; }
 .field textarea { line-height: 1.45; resize: vertical; }

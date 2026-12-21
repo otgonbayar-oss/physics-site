@@ -12,7 +12,8 @@
       introIn: 'Ахиц, оноогоо хадгалахын тулд нэвтэрнэ үү.', introUp: 'Шинэ бүртгэл сурагчийн эрхтэй үүснэ. Багшийн эрхийг админ олгоно.',
       introForgot: 'И-мэйлээ оруулбал нууц үг сэргээх холбоос илгээнэ.', introNew: 'Шинэ нууц үгээ оруулна уу.',
       wait: 'Түр хүлээнэ үү…', confirm: 'Бүртгэл үүслээ. И-мэйлээ шалгаж, баталгаажуулах холбоос дээр дараад нэвтэрнэ үү.',
-      sent: 'Холбоос илгээлээ. И-мэйлээ шалгана уу.', saved: 'Нууц үг шинэчлэгдлээ.', bad: 'И-мэйл эсвэл нууц үг буруу байна.',
+      sent: 'Холбоос илгээлээ. И-мэйлээ шалгана уу.', saved: 'Нууц үг шинэчлэгдлээ.', bad: 'И-мэйл эсвэл нууц үг буруу байна. Энэ и-мэйлээр бүртгүүлээгүй бол «Бүртгүүлэх» хэсгээр эхлээд бүртгүүлнэ үү.',
+      unconfirmed: 'И-мэйл хаяг баталгаажаагүй байна. Ирсэн и-мэйл доторх холбоос дээр дараад дахин нэвтэрнэ үү.',
       off: 'Бүртгэлийн систем хараахан холбогдоогүй байна. Сайтын эзэн README.md дэх зааврын дагуу Supabase төслөө холбох хэрэгтэй.',
       already: 'Та нэвтэрсэн байна.', go: 'Миний ахиц руу очих' },
     en: { in: 'Log in', up: 'Sign up', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 8 characters.',
@@ -20,7 +21,8 @@
       introIn: 'Log in to save your progress and scores.', introUp: 'New accounts start as students. An admin grants teacher access.',
       introForgot: 'Enter your email and we will send a link to reset your password.', introNew: 'Enter your new password.',
       wait: 'Please wait…', confirm: 'Account created. Check your email, open the confirmation link, then log in.',
-      sent: 'Link sent. Check your email.', saved: 'Password updated.', bad: 'The email or password is wrong.',
+      sent: 'Link sent. Check your email.', saved: 'Password updated.', bad: 'The email or password is wrong. If you have not signed up with this email yet, use Sign up first.',
+      unconfirmed: 'This email is not confirmed yet. Open the link in the email we sent, then log in again.',
       off: 'Accounts are not connected yet. The site owner needs to connect a Supabase project by following README.md.',
       already: 'You are logged in.', go: 'Go to my progress' }
   };
@@ -88,7 +90,7 @@
         busy(form, true);
         sb.auth.signInWithPassword({ email: val(form, 'email'), password: form.elements.password.value }).then(function (r) {
           busy(form, false);
-          if (r.error) { msg(/invalid/i.test(r.error.message) ? T[PH.lang()].bad : r.error.message); return; }
+          if (r.error) { msg(/not confirmed/i.test(r.error.message) ? T[PH.lang()].unconfirmed : /invalid/i.test(r.error.message) ? T[PH.lang()].bad : r.error.message); return; }
           done();
         });
       },
