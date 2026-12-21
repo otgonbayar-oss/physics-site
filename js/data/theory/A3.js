@@ -88,7 +88,7 @@
           E(
             [T('Чадал', 'Power'), 'P = ΔE / Δt = W / t'],
             [T('Хүч ба хурдаар', 'From force and speed'), 'P = Fv'],
-            [T('Ашигт үйлийн коэффициент', 'Efficiency'), 'η = E_гарах / E_орох = P_гарах / P_орох']
+            [T('Ашигт үйлийн коэффициент', 'Efficiency'), T('η = E_гарах / E_орох = P_гарах / P_орох', 'η = E_out / E_in = P_out / P_in')]
           ),
           P('Ажил = хүч × зай тул чадал = хүч × зай / хугацаа = хүч × хурд. Хоёр ижил жинтэй хүн толгод өөд гүйхэд илүү хурдан нь ижил энергийг богино хугацаанд шилжүүлдэг тул чадал ихтэй.',
             'Since work = force × distance, power = force × distance / time = force × speed. Of two people of equal weight running up a hill, the quicker one transfers the same energy in less time, so has more power.'),

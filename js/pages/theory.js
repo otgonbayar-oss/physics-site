@@ -4,11 +4,21 @@
 (function () {
   'use strict';
   var esc = PH.esc, tr = PH.tr;
-  var ORDER = ['A.1', 'A.2', 'A.3', 'A.4', 'A.5'];
-  var THEME = { mn: 'IB DP Физик  /  Сэдэв A. Орон зай, цаг хугацаа, хөдөлгөөн', en: 'IB DP Physics  /  Theme A. Space, time and motion' };
+  var ORDER = Object.keys(THEORY); // A.1 … B.5, in the order the data files load
+  var THEMES = {
+    A: { mn: 'Орон зай, цаг хугацаа, хөдөлгөөн', en: 'Space, time and motion' },
+    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' }
+  };
+  var CODES = Object.keys(THEMES).filter(function (c) { return ORDER.some(function (k) { return k.charAt(0) === c; }); });
+  var SRC = {
+    A: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), A.1–A.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.',
+         en: 'Source: summarised in our own words from units A.1–A.5 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' },
+    B: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), B.1–B.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Шилжилтийн хурд ба Кирхгофын хуулиудыг «Cambridge International AS & A Level Physics» (2-р хэвлэл, Hodder)-оос нэмэв. Бодлогын тоон утгыг зарим газар өөрчилсөн.',
+         en: 'Source: summarised in our own words from units B.1–B.5 of "Physics — IB Prepared" (Oxford University Press). Drift speed and Kirchhoff\'s laws are added from "Cambridge International AS & A Level Physics" (2nd ed., Hodder). Some numbers in the examples have been changed.' }
+  };
   var W = {
-    mn: { title: 'Онол', pick: 'Бүлэг', group: 'Бүлэг сонгох', know: 'Мэдэх ёстой', skills: 'Чадах ёстой', toc: 'Энэ бүлэгт', tip: 'Шалгалтын зөвлөгөө', ex: 'Жишээ бодлого', sol: 'Бодолт', lesson: 'Видео хичээл', quiz: 'Асуултын сан', unit: 'Бүлгийн хуудас', top: 'Дээш буцах', prev: 'Өмнөх бүлэг', next: 'Дараагийн бүлэг', hl: 'Зөвхөн HL', src: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), A.1–A.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.' },
-    en: { title: 'Theory', pick: 'Unit', group: 'Choose unit', know: 'You must know', skills: 'You should be able to', toc: 'In this unit', tip: 'Exam tip', ex: 'Worked example', sol: 'Solution', lesson: 'Video lessons', quiz: 'Question bank', unit: 'Unit page', top: 'Back to top', prev: 'Previous unit', next: 'Next unit', hl: 'HL only', src: 'Source: summarised in our own words from units A.1–A.5 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' }
+    mn: { title: 'Онол', theme: 'Сэдэв', tgroup: 'Сэдэв сонгох', pick: 'Бүлэг', group: 'Бүлэг сонгох', know: 'Мэдэх ёстой', skills: 'Чадах ёстой', toc: 'Энэ бүлэгт', tip: 'Шалгалтын зөвлөгөө', ex: 'Жишээ бодлого', sol: 'Бодолт', lesson: 'Видео хичээл', quiz: 'Асуултын сан', unit: 'Бүлгийн хуудас', top: 'Дээш буцах', prev: 'Өмнөх бүлэг', next: 'Дараагийн бүлэг', hl: 'Зөвхөн HL' },
+    en: { title: 'Theory', theme: 'Theme', tgroup: 'Choose theme', pick: 'Unit', group: 'Choose unit', know: 'You must know', skills: 'You should be able to', toc: 'In this unit', tip: 'Exam tip', ex: 'Worked example', sol: 'Solution', lesson: 'Video lessons', quiz: 'Question bank', unit: 'Unit page', top: 'Back to top', prev: 'Previous unit', next: 'Next unit', hl: 'HL only' }
   };
 
   var chosen = null; // unit picked on this page (wins over the address)
@@ -28,7 +38,7 @@
     return '<line x1="' + x + '" y1="' + (y + hgt) + '" x2="' + (x + w) + '" y2="' + (y + hgt) + '" stroke="' + INK + '" stroke-width="1.5"/>' +
       '<line x1="' + x + '" y1="' + (y + hgt) + '" x2="' + x + '" y2="' + y + '" stroke="' + INK + '" stroke-width="1.5"/>' +
       '<text x="' + (x + w) + '" y="' + (y + hgt + 18) + '" text-anchor="end" font-size="13" fill="' + MUTED + '">' + esc(xl) + '</text>' +
-      '<text x="' + (x - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="13" fill="' + MUTED + '">' + esc(yl) + '</text>';
+      '<text x="' + (x + 8) + '" y="' + (y + 6) + '" font-size="13" fill="' + MUTED + '">' + esc(yl) + '</text>';
   }
 
   var FIGS = {
@@ -83,6 +93,76 @@
       return '<svg viewBox="0 0 680 270" role="img" aria-label="' + esc(mn ? 'Санкейн диаграм' : 'Sankey diagram') + '">' + out +
         lab(20, 28, '100%', mn ? 'түлшний химийн энерги' : 'chemical energy in fuel') +
         lab(590, 28, '23%', mn ? 'ашигтай (дугуйд)' : 'useful (to wheels)', BLUE, 'end') + '</svg>';
+    },
+    heating: function (l) {
+      var mn = l === 'mn';
+      var lab = function (x, y, t, c, a) { return '<text x="' + x + '" y="' + y + '" font-size="13" text-anchor="' + (a || 'middle') + '" fill="' + (c || MUTED) + '">' + esc(t) + '</text>'; };
+      return '<svg viewBox="0 0 640 250" role="img" aria-label="' + esc(mn ? 'Халаалтын муруй' : 'Heating curve') + '">' +
+        axes(60, 20, 560, 190, mn ? 'өгсөн энерги (эсвэл хугацаа)' : 'energy supplied (or time)', mn ? 'температур' : 'temperature') +
+        '<polyline points="60,200 140,150 260,150 330,90 500,90 600,30" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+        '<line x1="60" y1="150" x2="140" y2="150" stroke="' + LINE + '" stroke-dasharray="4 4"/><line x1="60" y1="90" x2="330" y2="90" stroke="' + LINE + '" stroke-dasharray="4 4"/>' +
+        lab(54, 154, mn ? 'хайлах' : 'melting', INK, 'end') + lab(54, 94, mn ? 'буцлах' : 'boiling', INK, 'end') +
+        lab(122, 192, mn ? 'хатуу' : 'solid') + lab(200, 142, mn ? 'хатуу + шингэн' : 'solid + liquid', ORANGE) +
+        lab(318, 140, mn ? 'шингэн' : 'liquid') + lab(415, 82, mn ? 'шингэн + хий' : 'liquid + gas', ORANGE) + lab(575, 82, mn ? 'хий' : 'gas') +
+        '</svg>';
+    },
+    blackbody: function (l) {
+      var mn = l === 'mn', out = '';
+      [[6000, BLUE, 1], [5000, ORANGE, 0.55], [4000, INK, 0.25]].forEach(function (c) {
+        var T = c[0], d = '', peak = 2.9e-3 / T;
+        for (var i = 1; i <= 120; i++) {
+          var lam = i * 25e-9, x = 60 + i * 4.5;
+          var B = 1 / (Math.pow(lam, 5) * (Math.exp(1.4388e-2 / (lam * T)) - 1));
+          var Bmax = 1 / (Math.pow(peak, 5) * (Math.exp(1.4388e-2 / (peak * T)) - 1));
+          var y = 210 - 160 * c[2] * B / Bmax;
+          d += (i > 1 ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+        }
+        out += '<path d="' + d + '" fill="none" stroke="' + c[1] + '" stroke-width="2.5"/>' +
+          '<text x="' + (60 + peak / 25e-9 * 4.5 + 6).toFixed(0) + '" y="' + (210 - 160 * c[2] - 6).toFixed(0) + '" font-size="13" font-weight="600" fill="' + c[1] + '">' + T + ' K</text>';
+      });
+      return '<svg viewBox="0 0 640 250" role="img" aria-label="' + esc(mn ? 'Хар биеийн цацрагийн спектр' : 'Black-body spectra') + '">' +
+        axes(60, 20, 560, 190, mn ? 'долгионы урт λ / нм (0–3000)' : 'wavelength λ / nm (0–3000)', mn ? 'харьцангуй эрчим' : 'relative intensity') + out + '</svg>';
+    },
+    gaslaws: function (l) {
+      var mn = l === 'mn';
+      var iso = function (k, c) { var d = ''; for (var v = 20; v <= 170; v += 5) { d += (v > 20 ? 'L' : 'M') + (30 + v) + ' ' + (190 - k / v).toFixed(1); } return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.5"/>'; };
+      var cap = function (x, t) { return '<text x="' + x + '" y="236" text-anchor="middle" font-size="13" font-weight="600" fill="' + INK + '">' + esc(t) + '</text>'; };
+      return '<svg viewBox="0 0 660 245" role="img" aria-label="' + esc(mn ? 'Хийн хуулиудын график' : 'Gas-law graphs') + '">' +
+        axes(30, 20, 170, 170, 'V', 'P') + iso(2600, BLUE) + iso(4600, ORANGE) +
+        '<text x="150" y="150" font-size="12" fill="' + BLUE + '">T₁</text><text x="175" y="125" font-size="12" fill="' + ORANGE + '">T₂ > T₁</text>' + cap(115, mn ? 'Бойль: PV = тогтмол' : 'Boyle: PV = constant') +
+        axes(260, 20, 170, 170, 'T / K', 'V') + '<line x1="260" y1="190" x2="420" y2="50" stroke="' + BLUE + '" stroke-width="2.5"/>' + cap(345, mn ? 'Шарль: V ∝ T' : 'Charles: V ∝ T') +
+        axes(480, 20, 170, 170, 'θ / °C', 'P') + '<line x1="500" y1="160" x2="640" y2="60" stroke="' + BLUE + '" stroke-width="2.5"/><line x1="480" y1="174" x2="500" y2="160" stroke="' + BLUE + '" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<line x1="530" y1="190" x2="530" y2="196" stroke="' + INK + '"/><text x="530" y="206" text-anchor="middle" font-size="11" fill="' + MUTED + '">0</text>' +
+        '<text x="480" y="206" text-anchor="middle" font-size="11" fill="' + MUTED + '">−273</text>' + cap(565, mn ? 'Даралтын хууль: P ∝ T' : 'Pressure law: P ∝ T') +
+        '</svg>';
+    },
+    pv: function (l) {
+      var mn = l === 'mn', ox = 60, oy = 210;
+      var curve = function (k, n, c) { var d = ''; for (var v = 100; v <= 300; v += 5) { d += (v > 100 ? 'L' : 'M') + (ox + v) + ' ' + (oy - k / Math.pow(v, n)).toFixed(1); } return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.5"/>'; };
+      var k1 = 160 * 100, k2 = 160 * Math.pow(100, 5 / 3);
+      var tag = function (x, y, t, c) { return '<text x="' + x + '" y="' + y + '" font-size="13" font-weight="600" fill="' + c + '">' + esc(t) + '</text>'; };
+      return '<svg viewBox="0 0 640 240" role="img" aria-label="' + esc(mn ? 'P–V диаграм' : 'P–V diagram') + '">' +
+        axes(ox, 20, 540, 190, 'V', 'P') +
+        curve(k1, 1, BLUE) + curve(k2, 5 / 3, ORANGE) +
+        '<line x1="' + (ox + 100) + '" y1="' + (oy - 160) + '" x2="' + (ox + 300) + '" y2="' + (oy - 160) + '" stroke="' + INK + '" stroke-width="2.5"/>' +
+        '<line x1="' + (ox + 100) + '" y1="' + (oy - 160) + '" x2="' + (ox + 100) + '" y2="' + (oy - 30) + '" stroke="' + MUTED + '" stroke-width="2.5"/>' +
+        tag(ox + 305, oy - 156, mn ? 'изобар' : 'isobaric', INK) + tag(ox + 305, oy - 48, mn ? 'изотерм' : 'isothermal', BLUE) +
+        tag(ox + 305, oy - 14, mn ? 'адиабат' : 'adiabatic', ORANGE) + tag(ox + 106, oy - 30, mn ? 'изохор' : 'isovolumetric', MUTED) +
+        '</svg>';
+    },
+    iv: function (l) {
+      var mn = l === 'mn';
+      var g = function (ox, body, cap) {
+        return '<line x1="' + (ox - 80) + '" y1="110" x2="' + (ox + 80) + '" y2="110" stroke="' + INK + '" stroke-width="1.5"/>' +
+          '<line x1="' + ox + '" y1="200" x2="' + ox + '" y2="20" stroke="' + INK + '" stroke-width="1.5"/>' +
+          '<text x="' + (ox + 82) + '" y="114" font-size="13" fill="' + MUTED + '">V</text><text x="' + (ox + 6) + '" y="28" font-size="13" fill="' + MUTED + '">I</text>' + body +
+          '<text x="' + ox + '" y="226" text-anchor="middle" font-size="13" font-weight="600" fill="' + INK + '">' + esc(cap) + '</text>';
+      };
+      return '<svg viewBox="0 0 640 240" role="img" aria-label="' + esc(mn ? 'V–I шинж чанар' : 'I–V characteristics') + '">' +
+        g(110, '<line x1="40" y1="180" x2="180" y2="40" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'омын резистор' : 'ohmic resistor') +
+        g(320, '<path d="M240 160 C270 160 290 140 320 110 C350 80 370 60 400 60" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'чийдэнгийн утас' : 'filament lamp') +
+        g(530, '<path d="M450 110 L560 110 C575 108 585 80 595 30" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'диод' : 'diode') +
+        '</svg>';
     },
     spacetime: function (l) {
       var mn = l === 'mn', ox = 120, oy = 250, len = 210, th = Math.atan(0.5); // v = 0.5c
@@ -146,7 +226,10 @@
 
   function render(l) {
     var w = W[l], id = unitId(), u = THEORY[id], idx = ORDER.indexOf(id);
-    var picker = PH.pills(ORDER.map(function (k) { return { id: k, label: k + ' · ' + THEORY[k].t[l], on: k === id }; }), w.pick, w.group, 'pickUnit');
+    var th = id.charAt(0);
+    var picker = '<div class="col" style="gap: 10px">' +
+      PH.pills(CODES.map(function (c) { return { id: c, label: c + ' · ' + THEMES[c][l], on: c === th }; }), w.theme, w.tgroup, 'pickTheme') +
+      PH.pills(ORDER.filter(function (k) { return k.charAt(0) === th; }).map(function (k) { return { id: k, label: k + ' · ' + THEORY[k].t[l], on: k === id }; }), w.pick, w.group, 'pickUnit') + '</div>';
 
     var lists = '<div class="row" style="gap: 16px">' +
       '<div class="card col th-box" style="gap: 8px"><h2 class="card-title">' + esc(w.know) + '</h2><ul class="th-list">' + u.know.map(function (x) { return '<li>' + esc(x[l]) + '</li>'; }).join('') + '</ul></div>' +
@@ -167,30 +250,36 @@
       u.sections.map(function (s, i) { return '<a class="th-toc" href="#sec-' + esc(s.id) + '"><span>' + (i + 1) + '</span>' + esc(s.t[l]) + '</a>'; }).join('') +
       '<div class="row" style="gap: 8px; padding-top: 12px">' +
       '<a class="btn btn-dark" href="lesson.html" data-click="goUnit">' + esc(w.lesson) + '</a>' +
-      '<a class="btn btn-primary" href="quiz.html" data-click="goUnit">' + esc(w.quiz) + '</a>' +
-      '<a class="btn btn-outline" href="unit.html" data-click="goUnit">' + esc(w.unit) + '</a></div></div></aside>';
+      (th === 'A' ? '<a class="btn btn-primary" href="quiz.html" data-click="goUnit">' + esc(w.quiz) + '</a>' +
+        '<a class="btn btn-outline" href="unit.html" data-click="goUnit">' + esc(w.unit) + '</a>' : '') + '</div></div></aside>';
 
     return PH.header('theory') +
       '<main class="wrap page" id="top">' + picker +
-      '<div class="col" style="gap: 10px"><div class="crumb">' + esc(THEME[l]) + '</div>' +
+      '<div class="col" style="gap: 10px"><div class="crumb">' + esc((l === 'mn' ? 'IB DP Физик  /  Сэдэв ' : 'IB DP Physics  /  Theme ') + th + '. ' + THEMES[th][l]) + '</div>' +
       '<h1 class="page-title">' + esc(w.title + ': ' + id + ' ' + u.t[l]) + '</h1>' +
       (u.hl ? '<div><span class="tag tag-orange">' + esc(w.hl) + '</span></div>' : '') +
       '<p class="lead">' + esc(u.intro[l]) + '</p></div>' + lists +
       '<div class="split"><div class="split-main">' + sections + nav +
-      '<p class="muted" style="font-size: 13px; line-height: 1.5">' + esc(w.src) + '</p>' +
+      '<p class="muted" style="font-size: 13px; line-height: 1.5">' + esc(SRC[th][l]) + '</p>' +
       '<a href="#top" class="th-top">↑ ' + esc(w.top) + '</a></div>' + toc + '</div></main>';
+  }
+
+  function pickUnit(id) {
+    chosen = id;
+    PH.store.set('physics-unit', id);
+    try { window.history.replaceState(null, '', 'theory.html?unit=' + encodeURIComponent(id)); } catch (e) { /* file:// */ }
+    app.refresh();
+    window.scrollTo(0, 0);
   }
 
   var app = PH.page({
     title: function (l) { var id = unitId(); return W[l].title + ' · ' + id + ' ' + THEORY[id].t[l]; },
     render: render,
     actions: {
-      pickUnit: function (id) {
-        chosen = id;
-        PH.store.set('physics-unit', id);
-        try { window.history.replaceState(null, '', 'theory.html?unit=' + encodeURIComponent(id)); } catch (e) { /* file:// */ }
-        app.refresh();
-        window.scrollTo(0, 0);
+      pickUnit: pickUnit,
+      pickTheme: function (c) {
+        var first = ORDER.filter(function (k) { return k.charAt(0) === c; })[0];
+        if (first) pickUnit(first);
       },
       goUnit: function () { PH.store.set('physics-unit', unitId()); }
     }
