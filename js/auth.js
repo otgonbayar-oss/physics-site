@@ -112,7 +112,14 @@
     var old = PH.media(unit, i, kind);
     var ext = (/\.([A-Za-z0-9]{1,8})$/.exec(file.name || '') || [])[1] || 'bin';
     var path = unit + '/' + i + '/' + kind + '-' + Date.now() + '.' + ext.toLowerCase();
+    var notReady = function (e) {
+      if (!e || !/bucket not found|lesson_media|schema cache/i.test(e.message)) return false;
+      PH.notify(mn ? 'Файл хадгалах хэсэг Supabase дээр хараахан тохируулагдаагүй байна: supabase/media.sql-ийг SQL Editor дээр ажиллуулна уу.'
+        : 'File storage is not set up in Supabase yet: run supabase/media.sql in the SQL Editor.');
+      return true;
+    };
     return sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, cacheControl: '3600' }).then(function (r) {
+      if (notReady(r.error)) return false;
       if (!fail(r.error)) return false;
       return sb.from('lesson_media').upsert({ unit: unit, lesson: i, kind: kind, path: path, name: (file.name || '').slice(0, 200), mime: (file.type || '').slice(0, 100) }, { onConflict: 'unit,lesson,kind' }).then(function (r2) {
         if (!fail(r2.error)) { sb.storage.from(BUCKET).remove([path]); return false; }
