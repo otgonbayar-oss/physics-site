@@ -19,9 +19,15 @@
     if (list.indexOf(key) < 0) { list.push(key); PH.store.set('physics-review', JSON.stringify(list)); }
   }
 
+  // Built-in questions first, then the ones teachers added.
+  function questions(id) {
+    return QUIZ[id].qs.map(function (q, i) { q.key = 'b:' + i; return q; }).concat(
+      PH.content.questions.filter(function (q) { return q.unit === id; }).map(PH.questionShape));
+  }
+
   function render(l) {
     var t = I18N.quiz[l], mn = l === 'mn';
-    var id = unitId(), u = QUIZ[id], qs = u.qs;
+    var id = unitId(), u = QUIZ[id], qs = questions(id);
     var i = Math.min(state.i, qs.length - 1), cur = qs[i];
     var checked = state.checked && state.picked !== null, hl = !!u.hl;
 
@@ -66,8 +72,10 @@
       '<div class="row" style="align-items: center; justify-content: space-between; gap: 12px">' + back +
       '<div class="row" style="gap: 10px"><button type="button" class="btn btn-md btn-outline" data-click="check">' + esc(t.k18) + '</button>' +
       '<button type="button" class="btn btn-md btn-primary" data-click="next">' + esc(t.k19) + '</button></div></div></div>' +
-      '<div style="font-size: 14px" class="muted">' + esc(t.k20) + '</div></section></div></main>';
+      '<div style="font-size: 14px" class="muted">' + esc(t.k20) + (PH.auth.configured && !PH.auth.profile ? ' <a href="login.html?next=quiz.html">' + (mn ? 'Оноогоо хадгалахын тулд нэвтэрнэ үү.' : 'Log in to save your score.') + '</a>' : '') + '</div></section></div></main>';
   }
+
+  PH.loadContent(['questions']);
 
   var app = PH.page({
     title: function (l) { return unitId() + (l === 'mn' ? ' асуултын сан' : ' question bank'); },
@@ -77,12 +85,13 @@
       pick: function (j) { if (!state.checked) { state.picked = parseInt(j, 10); app.refresh(); } },
       check: function () {
         if (state.picked === null) return;
-        var qs = QUIZ[unitId()].qs, i = Math.min(state.i, qs.length - 1);
+        var qs = questions(unitId()), i = Math.min(state.i, qs.length - 1);
         if (state.picked !== qs[i].right) remember(unitId(), i);
+        PH.saveAttempt(unitId(), qs[i].key, state.picked === qs[i].right);
         state.checked = true; app.refresh();
       },
       next: function () {
-        var n = QUIZ[unitId()].qs.length;
+        var n = questions(unitId()).length;
         state = { i: (Math.min(state.i, n - 1) + 1) % n, picked: null, checked: false }; app.refresh();
       },
       build: function () { state = { i: 0, picked: null, checked: false }; app.refresh(); }

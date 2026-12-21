@@ -36,7 +36,9 @@
     var ns = (deck || SLIDES.a1['0']).mn.length;
     var si = typeof state.si === 'number' ? state.si : (u.start ? 2 + li : 0);
     si = Math.max(0, Math.min(si, ns - 1));
-    return { id: id, th: id.charAt(0), u: u, li: li, f: u.det[li], cur: u.lessons[li], deck: deck, dkey: dkey, ns: ns, si: si, lang: l, key: id + ':' + li };
+    var txt = PH.lessonText(id, li, u.lessons[li].t, u.det[li].intro);
+    var cur = Object.assign({}, u.lessons[li], { t: txt.title }), f = Object.assign({}, u.det[li], { intro: txt.intro });
+    return { id: id, th: id.charAt(0), u: u, li: li, f: f, cur: cur, deck: deck, dkey: dkey, ns: ns, si: si, lang: l, key: id + ':' + li };
   }
 
   function frame(c, time) {
@@ -145,6 +147,10 @@
 
   function render(l) {
     var t = I18N.lesson[l], mn = l === 'mn', c = ctx(l), u = c.u, f = c.f, n = u.lessons.length;
+    var isDone = PH.isDone(c.id, c.li), doneN = PH.doneCount(c.id);
+    var mark = PH.auth.profile
+      ? '<button type="button" class="btn ' + (isDone ? 'btn-dark' : 'btn-quiet') + '" data-click="toggleDone" aria-pressed="' + isDone + '">' + (isDone ? (mn ? '✓ Дууссан' : '✓ Done') : (mn ? 'Дууссан гэж тэмдэглэх' : 'Mark as done')) + '</button>'
+      : '';
     var sty = function (on) { return on; };
 
     var themes = PH.pills(CODES.map(function (code) { return { id: code, label: code + ' · ' + TM[code].t[l], on: sty(code === c.th) }; }), t.k9, t.k8, 'pickTheme');
@@ -181,34 +187,37 @@
       '<div class="v">' + esc(u.quiz ? (mn ? c.id + '-ийн асуултуудыг бодох' : 'Practise ' + c.id + ' questions') : (mn ? c.id + '-ийн онолыг бүтнээр унших' : 'Read the full theory for ' + c.id)) + '</div></a></div>';
 
     var items = u.lessons.map(function (r, i) {
-      var done = i < u.done, now = i === c.li, has = !!u.det[i];
+      var done = PH.isDone(c.id, i), now = i === c.li, has = !!u.det[i], rt = PH.lessonText(c.id, i, r.t).title;
       var inner = '<div class="dot' + (done ? ' done' : now ? ' now' : '') + '">' + (done ? '✓' : (i + 1)) + '</div>' +
-        '<div class="col" style="flex: 1 1 auto; min-width: 0; gap: 2px"><div class="t">' + esc(r.t[l]) + '</div>' +
+        '<div class="col" style="flex: 1 1 auto; min-width: 0; gap: 2px"><div class="t">' + esc(rt[l]) + '</div>' +
         '<div class="s' + (has && !now ? ' open' : '') + '">' + esc(now ? (mn ? 'Одоо үзэж байна' : 'Watching now') : has ? (mn ? 'Нээх · видео, презентац' : 'Open · video, presentation') : KINDS[r.k][l]) + '</div></div>';
       return has
         ? '<button type="button" class="lesson-item' + (now ? ' now' : '') + '" data-click="pickLesson" data-arg="' + i + '" aria-pressed="' + now + '">' + inner + '</button>'
         : '<div class="lesson-item' + (now ? ' now' : '') + '">' + inner + '</div>';
     }).join('');
 
-    var progText = mn ? (n + ' хичээлийн ' + u.done + ' нь дууссан') : (u.done + ' of ' + n + ' lessons done');
+    var progText = (PH.auth.configured && !PH.auth.profile) ? (mn ? 'Ахицаа хадгалахын тулд нэвтэрнэ үү' : 'Log in to save your progress')
+      : mn ? (n + ' хичээлийн ' + doneN + ' нь дууссан') : (doneN + ' of ' + n + ' lessons done');
 
     return PH.header(state.mode === 'slides' ? 'theory' : 'lesson') +
       '<main class="wrap page">' +
       '<div class="col" style="gap: 10px">' + themes + units + '</div>' +
       '<div class="crumb">' + esc(crumb) + '</div>' +
-      '<div class="split"><div class="split-main">' + seg +
+      '<div class="split"><div class="split-main"><div class="row" style="gap: 10px; align-items: center; justify-content: space-between">' + seg + mark + '</div>' +
       (state.mode === 'video' ? videoHTML(c, t) : slidesHTML(c, t)) +
       '<div class="col" style="gap: 10px"><h1 class="page-title">' + esc(c.cur.t[l]) + '</h1><p class="lead">' + esc(f.intro[l]) + '</p></div>' +
       '<div class="tabs" role="tablist">' + tabs + '</div>' + tabBody + next + '</div>' +
       '<aside class="split-side card" style="padding: 20px; gap: 8px">' +
       '<div class="col" style="gap: 8px; padding-bottom: 6px">' +
       '<a href="' + (u.quiz ? 'unit.html' : 'lesson.html?mode=slides') + '" data-click="goNext" style="font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.3; text-decoration: none; color: var(--ink); min-height: 44px; display: flex; align-items: center">' + esc(c.id + ' ' + u.t[l]) + '</a>' +
-      '<div class="bar" aria-hidden="true"><div style="width: ' + Math.round(u.done / n * 100) + '%"></div></div>' +
+      '<div class="bar" aria-hidden="true"><div style="width: ' + Math.round(doneN / n * 100) + '%"></div></div>' +
       '<div class="muted" style="font-size: 14px">' + esc(progText) + '</div></div>' + items + '</aside></div></main>';
   }
 
   function stop() { if (timer) { window.clearTimeout(timer); timer = null; } }
   function resetVideo() { stop(); state.vstart = false; state.vplay = false; state.vt = 0; }
+
+  PH.loadContent(['overrides']);
 
   var app = PH.page({
     title: function (l) { var c = ctx(l); return c.cur.t[l] + ' · ' + I18N.lesson[l].k0; },
@@ -237,13 +246,14 @@
         var t0 = Date.now() - from * 1000, step = (c.id === 'A.1' && c.li === 0) ? 50 : 100;
         var tick = function () {
           var now = (Date.now() - t0) / 1000, el = document.getElementById('scene');
-          if (now >= dur) { state.vt = dur; state.vplay = false; timer = null; app.refresh(); return; }
+          if (now >= dur) { state.vt = dur; state.vplay = false; timer = null; app.refresh(); PH.markLesson(c.id, c.li, true); return; }
           state.vt = now;
           if (el) el.innerHTML = sceneHTML(ctx(PH.lang())); // only the picture changes
           timer = window.setTimeout(tick, step);
         };
         timer = window.setTimeout(tick, 50);
       },
+      toggleDone: function () { var c = ctx(PH.lang()); PH.markLesson(c.id, c.li, !PH.isDone(c.id, c.li)); },
       pause: function () { stop(); state.vplay = false; app.refresh(); },
       upload: function (_, e) {
         var fl = e.target.files && e.target.files[0];

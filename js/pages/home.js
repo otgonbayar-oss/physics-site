@@ -57,7 +57,7 @@
       return '<div class="unit-card"><h3>' + title + '</h3><p>' + esc(u[1]) + '</p></div>';
     }).join('') + '<div class="unit-card dark"><h3>' + esc(t.m40) + '</h3><p>' + esc(t.m41) + '</p></div>';
 
-    return PH.header('home', { login: true }) +
+    return PH.header('home') +
       '<main>' +
       '<section class="wrap hero">' +
       '<div class="hero-text"><div class="hero-badge">' + esc(t.m6) + '</div>' +
@@ -71,7 +71,7 @@
       '<section id="units" class="wrap section" style="padding-top: 64px"><h2 class="section-title">' + esc(t.m29) + '</h2><div class="row" style="gap: 20px">' + units + '</div></section>' +
       '<section class="wrap" style="padding-bottom: 64px"><div class="cta"><div class="col" style="flex: 1 1 420px; min-width: 0; gap: 8px">' +
       '<h2>' + esc(t.m42) + '</h2><p>' + esc(t.m43) + '</p></div>' +
-      '<a class="btn btn-lg" href="lesson.html">' + esc(t.m44) + '</a></div></section>' +
+      '<a class="btn btn-lg" href="' + (PH.auth.configured && !PH.auth.profile ? 'login.html?mode=up' : 'lesson.html') + '">' + esc(PH.auth.profile ? t.m9 : t.m44) + '</a></div></section>' +
       '</main>' +
       '<footer class="site-footer"><div class="wrap"><span>' + esc(t.m45) + '</span><span>' + esc(t.m46) + '</span></div></footer>';
   }

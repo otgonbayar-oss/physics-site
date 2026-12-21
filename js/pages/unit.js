@@ -19,16 +19,18 @@
     var picker = PH.pills(ORDER.map(function (k) { return { id: k, label: k, on: k === id }; }), t.k2, t.k8, 'pickUnit');
 
     var rows = u.lessons.map(function (r, i) {
-      var done = i < u.done, now = i === u.feat.n;
+      var done = PH.isDone(id, i), now = i === u.feat.n, title = PH.lessonText(id, i, r.t).title;
       return '<a class="lesson-row' + (now ? ' now' : '') + '" href="' + (PAGE[r.href] || 'lesson.html') + '" data-click="openLesson" data-arg="' + i + '"' + (now ? ' aria-current="step"' : '') + '>' +
         '<div class="dot' + (done ? ' done' : now ? ' now' : '') + '">' + (done ? '✓' : (i + 1)) + '</div>' +
-        '<div class="info"><div class="title">' + esc(r.t[l]) + '</div><div class="desc">' + esc(r.d[l]) + '</div></div>' +
+        '<div class="info"><div class="title">' + esc(title[l]) + '</div><div class="desc">' + esc(r.d[l]) + '</div></div>' +
         '<div class="formula">' + esc(r.f[l]) + '</div>' +
         '<span class="kind kind-' + r.k + '">' + esc(KIND[r.k][l]) + '</span>' +
         '<span class="week">' + esc(r.w[l]) + '</span></a>';
     }).join('');
 
-    var progText = mn ? (n + ' хичээлийн ' + u.done + ' нь дууссан') : (u.done + ' of ' + n + ' lessons done');
+    var doneN = PH.doneCount(id);
+    var progText = (PH.auth.configured && !PH.auth.profile) ? (mn ? 'Ахицаа хадгалахын тулд нэвтэрнэ үү' : 'Log in to save your progress')
+      : mn ? (n + ' хичээлийн ' + doneN + ' нь дууссан') : (doneN + ' of ' + n + ' lessons done');
 
     var side =
       '<div class="card-dark col" style="gap: 6px"><h2 class="card-title" style="padding-bottom: 6px">' + esc(t.k11) + '</h2>' +
@@ -57,10 +59,12 @@
       '<section class="split-main" style="gap: 10px">' +
       '<div class="row" style="align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 4px">' +
       '<h2 class="card-title">' + esc(t.k10) + '</h2>' +
-      '<div class="progress-line"><span>' + esc(progText) + '</span><div class="bar" aria-hidden="true"><div style="width: ' + Math.round(u.done / n * 100) + '%"></div></div></div></div>' +
+      '<div class="progress-line"><span>' + esc(progText) + '</span><div class="bar" aria-hidden="true"><div style="width: ' + Math.round(doneN / n * 100) + '%"></div></div></div></div>' +
       rows + '</section>' +
       '<aside class="split-side">' + side + '</aside></div></main>';
   }
+
+  PH.loadContent(['overrides']);
 
   var app = PH.page({
     title: function (l) { return unitId() + ' ' + UNITS[unitId()].t[l]; },

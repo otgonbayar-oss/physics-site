@@ -40,14 +40,45 @@
     { key: 'k6', href: 'quiz.html', id: 'quiz' }
   ];
 
-  function header(active, opts) {
+  // Signed-in state, filled in by js/auth.js.
+  var auth = { configured: false, ready: false, user: null, profile: null, done: {} };
+  var ROLE = { admin: { mn: 'Админ', en: 'Admin' }, teacher: { mn: 'Багш', en: 'Teacher' }, student: { mn: 'Сурагч', en: 'Student' } };
+
+  function initials(p) {
+    var parts = String(p.full_name || p.email || '?').trim().split(/\s+/);
+    return ((parts[0] || '?').charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
+  }
+
+  function userMenu(mn) {
+    var p = auth.profile;
+    if (!p && !auth.configured) return ''; // accounts not connected yet
+    if (!p) return '<a class="btn btn-outline" href="login.html">' + (mn ? 'Нэвтрэх' : 'Log in') + '</a>';
+    var l = mn ? 'mn' : 'en', staff = p.role === 'teacher' || p.role === 'admin';
+    return '<details class="user-menu"><summary class="avatar" aria-label="' + (mn ? 'Миний цэс' : 'My menu') + '">' + esc(initials(p)) + '</summary>' +
+      '<div class="menu"><div class="menu-head"><strong>' + esc(p.full_name || p.email) + '</strong><span>' + ROLE[p.role][l] + '</span></div>' +
+      '<a href="account.html">' + (mn ? 'Миний ахиц' : 'My progress') + '</a>' +
+      (staff ? '<a href="teacher.html">' + (mn ? 'Багшийн самбар' : 'Teacher dashboard') + '</a>' : '') +
+      (p.role === 'admin' ? '<a href="admin.html">' + (mn ? 'Хэрэглэгчид' : 'Users') + '</a>' : '') +
+      '<button type="button" data-click="signOut">' + (mn ? 'Гарах' : 'Sign out') + '</button></div></details>';
+  }
+
+  var refreshers = [];
+  function refreshAll() { refreshers.forEach(function (f) { f(); }); }
+
+  // Short message at the bottom of the screen, read out by screen readers.
+  function notify(msg) {
+    var el = document.getElementById('toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('show');
+    window.clearTimeout(notify.t); notify.t = window.setTimeout(function () { el.classList.remove('show'); }, 5000);
+  }
+
+  function header(active) {
     var t = window.I18N.unit[lang()], mn = lang() === 'mn';
     var nav = NAV.map(function (n) {
       return '<a href="' + n.href + '"' + (n.id === active ? ' aria-current="page"' : '') + '>' + esc(t[n.key]) + '</a>';
     }).join('');
-    var right = opts && opts.login
-      ? '<a class="btn btn-outline" href="#start">' + esc(window.I18N.main[lang()].m5) + '</a>'
-      : '<div class="avatar" aria-hidden="true">СБ</div>';
+    var right = userMenu(mn);
     return '<header class="site-header"><div class="wrap">' +
       '<a class="brand" href="index.html">' + LOGO + esc(t.k0) + '</a>' +
       '<nav class="nav" aria-label="' + (mn ? 'Үндсэн цэс' : 'Main menu') + '">' + nav + '</nav>' +
@@ -63,6 +94,7 @@
     var root = document.getElementById('app');
     var actions = spec.actions || {};
     actions.setLang = function (l) { store.set(LANG_KEY, l); refresh(); };
+    actions.signOut = function () { if (window.PH.signOut) window.PH.signOut(); };
 
     function refresh() {
       var l = lang();
@@ -98,6 +130,11 @@
     bind('click', 'data-click');
     bind('change', 'data-change');
     bind('input', 'data-input');
+    root.addEventListener('submit', function (e) {
+      var fn = actions[e.target.getAttribute('data-submit')];
+      if (fn) { e.preventDefault(); fn(e.target.getAttribute('data-arg'), e, e.target); }
+    });
+    refreshers.push(refresh);
 
     // Another tab changed the language: follow it.
     window.addEventListener('storage', function (e) { if (e.key === LANG_KEY) refresh(); });
@@ -118,5 +155,5 @@
       }).join('') + '</div>';
   }
 
-  window.PH = { store: store, lang: lang, esc: esc, tr: tr, header: header, page: page, pills: pills, reducedMotion: reducedMotion };
+  window.PH = { auth: auth, ROLE: ROLE, refreshAll: refreshAll, notify: notify, store: store, lang: lang, esc: esc, tr: tr, header: header, page: page, pills: pills, reducedMotion: reducedMotion };
 })();
