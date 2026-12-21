@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var esc = PH.esc, U = LESSONS.units;
-  var QUIZ_UNITS = ['A.1', 'A.2', 'A.3', 'A.4', 'A.5', 'B.1', 'B.2', 'B.3', 'B.4', 'B.5'], LETTERS = ['A', 'B', 'C', 'D'];
+  var QUIZ_UNITS = ['A.1', 'A.2', 'A.3', 'A.4', 'A.5', 'B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'C.1', 'C.2', 'C.3', 'C.4', 'C.5', 'D.1', 'D.2', 'D.3', 'D.4', 'E.1', 'E.2', 'E.3', 'E.4', 'E.5'], LETTERS = ['A', 'B', 'C', 'D'];
   var state = { tab: 'results', unit: '', rows: null, asked: false, editing: null, qUnit: 'A.1', lUnit: 'A.1', lLesson: 0 };
 
   var T = {

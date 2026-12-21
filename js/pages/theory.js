@@ -7,14 +7,23 @@
   var ORDER = Object.keys(THEORY); // A.1 … B.5, in the order the data files load
   var THEMES = {
     A: { mn: 'Орон зай, цаг хугацаа, хөдөлгөөн', en: 'Space, time and motion' },
-    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' }
+    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' },
+    C: { mn: 'Долгионы шинж', en: 'Wave behaviour' },
+    D: { mn: 'Орон', en: 'Fields' },
+    E: { mn: 'Цөмийн ба квант физик', en: 'Nuclear and quantum physics' }
   };
   var CODES = Object.keys(THEMES).filter(function (c) { return ORDER.some(function (k) { return k.charAt(0) === c; }); });
   var SRC = {
     A: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), A.1–A.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.',
          en: 'Source: summarised in our own words from units A.1–A.5 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' },
     B: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), B.1–B.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Шилжилтийн хурд ба Кирхгофын хуулиудыг «Cambridge International AS & A Level Physics» (2-р хэвлэл, Hodder)-оос нэмэв. Бодлогын тоон утгыг зарим газар өөрчилсөн.',
-         en: 'Source: summarised in our own words from units B.1–B.5 of "Physics — IB Prepared" (Oxford University Press). Drift speed and Kirchhoff\'s laws are added from "Cambridge International AS & A Level Physics" (2nd ed., Hodder). Some numbers in the examples have been changed.' }
+         en: 'Source: summarised in our own words from units B.1–B.5 of "Physics — IB Prepared" (Oxford University Press). Drift speed and Kirchhoff\'s laws are added from "Cambridge International AS & A Level Physics" (2nd ed., Hodder). Some numbers in the examples have been changed.' },
+    C: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), C.1–C.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.',
+         en: 'Source: summarised in our own words from units C.1–C.5 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' },
+    D: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), D.1–D.4 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.',
+         en: 'Source: summarised in our own words from units D.1–D.4 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' },
+    E: { mn: 'Эх сурвалж: «Physics — IB Prepared» (Oxford University Press), E.1–E.5 бүлгийн агуулгыг үндэслэн өөрсдийн үгээр товчлон бичив. Бодлогын тоон утгыг өөрчилсөн.',
+         en: 'Source: summarised in our own words from units E.1–E.5 of "Physics — IB Prepared" (Oxford University Press). Numbers in the examples have been changed.' }
   };
   var W = {
     mn: { title: 'Онол', theme: 'Сэдэв', tgroup: 'Сэдэв сонгох', pick: 'Бүлэг', group: 'Бүлэг сонгох', know: 'Мэдэх ёстой', skills: 'Чадах ёстой', toc: 'Энэ бүлэгт', tip: 'Шалгалтын зөвлөгөө', ex: 'Жишээ бодлого', sol: 'Бодолт', lesson: 'Видео хичээл', quiz: 'Асуултын сан', unit: 'Бүлгийн хуудас', top: 'Дээш буцах', prev: 'Өмнөх бүлэг', next: 'Дараагийн бүлэг', hl: 'Зөвхөн HL' },
@@ -162,6 +171,149 @@
         g(110, '<line x1="40" y1="180" x2="180" y2="40" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'омын резистор' : 'ohmic resistor') +
         g(320, '<path d="M240 160 C270 160 290 140 320 110 C350 80 370 60 400 60" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'чийдэнгийн утас' : 'filament lamp') +
         g(530, '<path d="M450 110 L560 110 C575 108 585 80 595 30" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>', mn ? 'диод' : 'diode') +
+        '</svg>';
+    },
+    shm: function (l) {
+      var mn = l === 'mn';
+      var wave = function (ox, oy, fn, col) {
+        var d = '';
+        for (var i = 0; i <= 80; i++) { var t = i / 80 * 4 * Math.PI; d += (i ? ' L' : 'M') + (ox + i * 2).toFixed(1) + ' ' + (oy - 40 * fn(t)).toFixed(1); }
+        return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5"/>';
+      };
+      var g = function (ox, yl, fn, col, cap) {
+        return '<line x1="' + ox + '" y1="75" x2="' + (ox + 170) + '" y2="75" stroke="' + INK + '" stroke-width="1.5"/>' +
+          '<line x1="' + ox + '" y1="125" x2="' + ox + '" y2="20" stroke="' + INK + '" stroke-width="1.5"/>' +
+          '<text x="' + (ox + 172) + '" y="79" font-size="13" fill="' + MUTED + '">t</text><text x="' + (ox + 8) + '" y="26" font-size="13" fill="' + MUTED + '">' + yl + '</text>' +
+          wave(ox, 75, fn, col) +
+          '<text x="' + (ox + 85) + '" y="150" text-anchor="middle" font-size="13" font-weight="600" fill="' + INK + '">' + esc(cap) + '</text>';
+      };
+      return '<svg viewBox="0 0 700 160" role="img" aria-label="' + esc(mn ? 'Гармоник хэлбэлзлийн графикууд' : 'Graphs of simple harmonic motion') + '">' +
+        g(30, 'x', Math.sin, BLUE, mn ? 'шилжилт' : 'displacement') +
+        g(260, 'v', Math.cos, ORANGE, mn ? 'хурд (π/2 түрүүлнэ)' : 'velocity (leads by π/2)') +
+        g(490, 'a', function (t) { return -Math.sin(t); }, INK, mn ? 'хурдац (эсрэг фаз)' : 'acceleration (antiphase)') +
+        '</svg>';
+    },
+    standing: function (l) {
+      var mn = l === 'mn';
+      var row = function (y, n, cap) {
+        var up = '', dn = '', L0 = 300, x0 = 40;
+        for (var i = 0; i <= 90; i++) {
+          var x = x0 + i / 90 * L0, s = 22 * Math.sin(n * Math.PI * i / 90);
+          up += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + (y - s).toFixed(1);
+          dn += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + (y + s).toFixed(1);
+        }
+        var nodes = '';
+        for (var k = 0; k <= n; k++) nodes += '<circle cx="' + (x0 + k * L0 / n) + '" cy="' + y + '" r="4" fill="' + INK + '"/>';
+        return '<path d="' + up + '" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/><path d="' + dn + '" fill="none" stroke="' + BLUE + '" stroke-width="1.5" stroke-dasharray="5 4"/>' + nodes +
+          '<text x="370" y="' + (y + 5) + '" font-size="13" fill="' + INK + '">' + esc(cap) + '</text>';
+      };
+      return '<svg viewBox="0 0 620 230" role="img" aria-label="' + esc(mn ? 'Утасны гармоникууд' : 'Harmonics of a string') + '">' +
+        row(40, 1, (mn ? '1-р гармоник: ' : '1st harmonic: ') + 'λ = 2L,  f₁') +
+        row(110, 2, (mn ? '2-р гармоник: ' : '2nd harmonic: ') + 'λ = L,  2f₁') +
+        row(180, 3, (mn ? '3-р гармоник: ' : '3rd harmonic: ') + 'λ = 2L/3,  3f₁') +
+        '<text x="40" y="222" font-size="13" fill="' + MUTED + '">' + esc(mn ? '● зангилаа; гогцооны дунд нь гүдгэр' : '● node; the middle of each loop is an antinode') + '</text>' +
+        '</svg>';
+    },
+    resonance: function (l) {
+      var mn = l === 'mn';
+      var curve = function (g, shift) {
+        var d = '';
+        for (var i = 0; i <= 100; i++) {
+          var f = 0.2 + i / 100 * 1.8, f0 = 1 - shift;
+          var a = 1 / Math.sqrt(Math.pow(f0 * f0 - f * f, 2) + g * g * f * f);
+          d += (i ? ' L' : 'M') + (60 + i * 3.6).toFixed(1) + ' ' + (200 - Math.min(a, 10) * 17).toFixed(1);
+        }
+        return d;
+      };
+      return '<svg viewBox="0 0 520 250" role="img" aria-label="' + esc(mn ? 'Резонансын муруй' : 'Resonance curves') + '">' +
+        axes(60, 15, 400, 185, mn ? 'албадах давтамж' : 'driving frequency', mn ? 'далайц' : 'amplitude') +
+        '<line x1="204" y1="200" x2="204" y2="20" stroke="' + LINE + '" stroke-dasharray="4 4"/>' +
+        '<text x="204" y="218" text-anchor="middle" font-size="13" fill="' + INK + '">f₀</text>' +
+        '<path d="' + curve(0.1, 0) + '" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+        '<path d="' + curve(0.3, 0.02) + '" fill="none" stroke="' + ORANGE + '" stroke-width="2.5"/>' +
+        '<path d="' + curve(0.8, 0.08) + '" fill="none" stroke="' + MUTED + '" stroke-width="2.5"/>' +
+        '<text x="230" y="40" font-size="13" fill="' + BLUE + '">' + esc(mn ? 'сул унтралт' : 'light damping') + '</text>' +
+        '<text x="250" y="140" font-size="13" fill="' + ORANGE + '">' + esc(mn ? 'дунд унтралт' : 'more damping') + '</text>' +
+        '<text x="350" y="160" font-size="13" fill="' + MUTED + '">' + esc(mn ? 'хүчтэй унтралт' : 'heavy damping') + '</text>' +
+        '</svg>';
+    },
+    doppler: function (l) {
+      var mn = l === 'mn', c = '';
+      for (var i = 0; i < 5; i++) c += '<circle cx="' + (230 + i * 14) + '" cy="110" r="' + (95 - i * 20) + '" fill="none" stroke="' + BLUE + '" stroke-width="1.8"/>';
+      return '<svg viewBox="0 0 560 220" role="img" aria-label="' + esc(mn ? 'Хөдөлж буй үүсгэврийн долгионы фронт' : 'Wavefronts from a moving source') + '">' + c +
+        '<circle cx="300" cy="110" r="5" fill="' + ORANGE + '"/>' +
+        '<line x1="300" y1="110" x2="336" y2="110" stroke="' + ORANGE + '" stroke-width="2.5"/><path d="M336 104 L348 110 L336 116 Z" fill="' + ORANGE + '"/>' +
+        '<text x="30" y="60" font-size="13" fill="' + INK + '">' + esc(mn ? 'ард: λ урт,' : 'behind: longer λ,') + '</text>' +
+        '<text x="30" y="78" font-size="13" fill="' + INK + '">' + esc(mn ? 'f бага' : 'lower f') + '</text>' +
+        '<text x="400" y="60" font-size="13" fill="' + INK + '">' + esc(mn ? 'урд: λ богино,' : 'in front: shorter λ,') + '</text>' +
+        '<text x="400" y="78" font-size="13" fill="' + INK + '">' + esc(mn ? 'f их' : 'higher f') + '</text>' +
+        '<text x="354" y="115" font-size="13" fill="' + ORANGE + '">' + esc(mn ? 'үүсгэвэр' : 'source') + '</text>' +
+        '</svg>';
+    },
+    photo: function (l) {
+      var mn = l === 'mn';
+      return '<svg viewBox="0 0 520 260" role="img" aria-label="' + esc(mn ? 'Фотоэффектийн график' : 'Photoelectric graph') + '">' +
+        '<line x1="70" y1="150" x2="470" y2="150" stroke="' + INK + '" stroke-width="1.5"/>' +
+        '<line x1="70" y1="245" x2="70" y2="15" stroke="' + INK + '" stroke-width="1.5"/>' +
+        '<text x="472" y="168" text-anchor="end" font-size="13" fill="' + MUTED + '">f</text>' +
+        '<text x="78" y="22" font-size="13" fill="' + MUTED + '">E_max</text>' +
+        '<line x1="70" y1="230" x2="210" y2="150" stroke="' + BLUE + '" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<line x1="210" y1="150" x2="420" y2="30" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+        '<circle cx="210" cy="150" r="4" fill="' + ORANGE + '"/><text x="210" y="170" text-anchor="middle" font-size="13" fill="' + ORANGE + '">f₀</text>' +
+        '<circle cx="70" cy="230" r="4" fill="' + ORANGE + '"/><text x="62" y="234" text-anchor="end" font-size="13" fill="' + ORANGE + '">−Φ</text>' +
+        '<text x="330" y="110" font-size="13" fill="' + BLUE + '">' + esc(mn ? 'налуу = h' : 'gradient = h') + '</text>' +
+        '<text x="90" y="140" font-size="13" fill="' + MUTED + '">' + esc(mn ? 'электрон гарахгүй' : 'no emission') + '</text>' +
+        '</svg>';
+    },
+    binding: function (l) {
+      var mn = l === 'mn';
+      var pts = [[1, 0], [2, 1.1], [3, 2.6], [4, 7.1], [6, 5.3], [7, 5.6], [9, 6.5], [12, 7.7], [16, 8.0], [20, 8.0], [30, 8.5], [40, 8.6], [56, 8.8], [80, 8.7], [100, 8.6], [120, 8.5], [140, 8.4], [160, 8.2], [180, 8.0], [200, 7.9], [220, 7.7], [238, 7.6]];
+      var X = function (a) { return 60 + a * 1.7; }, Y = function (b) { return 220 - b * 21; };
+      var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+      var ticks = '';
+      [2, 4, 6, 8].forEach(function (b) { ticks += '<line x1="56" y1="' + Y(b) + '" x2="60" y2="' + Y(b) + '" stroke="' + INK + '"/><text x="50" y="' + (Y(b) + 4) + '" text-anchor="end" font-size="12" fill="' + MUTED + '">' + b + '</text>'; });
+      [50, 100, 150, 200].forEach(function (a) { ticks += '<line x1="' + X(a) + '" y1="220" x2="' + X(a) + '" y2="224" stroke="' + INK + '"/><text x="' + X(a) + '" y="237" text-anchor="middle" font-size="12" fill="' + MUTED + '">' + a + '</text>'; });
+      return '<svg viewBox="0 0 520 262" role="img" aria-label="' + esc(mn ? 'Холбоос энергийн муруй' : 'Binding energy curve') + '">' +
+        axes(60, 15, 420, 205, '', mn ? 'нэг нуклонд ногдох холбоос энерги / МэВ' : 'binding energy per nucleon / MeV') + ticks +
+        '<text x="480" y="256" text-anchor="end" font-size="13" fill="' + MUTED + '">' + esc(mn ? 'нуклоны тоо A' : 'nucleon number A') + '</text>' +
+        '<path d="' + d + '" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+        '<circle cx="' + X(56) + '" cy="' + Y(8.8) + '" r="4" fill="' + ORANGE + '"/><text x="' + (X(56) + 4) + '" y="' + (Y(8.8) + 20) + '" font-size="13" fill="' + ORANGE + '">Fe-56</text>' +
+        '<text x="' + (X(4) + 8) + '" y="' + (Y(7.1) + 4) + '" font-size="12" fill="' + INK + '">He-4</text>' +
+        '<text x="100" y="150" font-size="13" fill="' + INK + '">' + esc(mn ? 'нэгдэл →' : 'fusion →') + '</text>' +
+        '<text x="360" y="100" font-size="13" fill="' + INK + '">' + esc(mn ? '← хуваагдал' : '← fission') + '</text>' +
+        '</svg>';
+    },
+    decay: function (l) {
+      var mn = l === 'mn', d = '';
+      for (var i = 0; i <= 100; i++) { var t = i / 100 * 4; d += (i ? ' L' : 'M') + (60 + t * 100).toFixed(1) + ' ' + (210 - 180 * Math.pow(0.5, t)).toFixed(1); }
+      var marks = '';
+      [1, 2, 3].forEach(function (n) {
+        var x = 60 + n * 100, y = 210 - 180 * Math.pow(0.5, n);
+        marks += '<line x1="60" y1="' + y + '" x2="' + x + '" y2="' + y + '" stroke="' + LINE + '" stroke-dasharray="4 4"/><line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="210" stroke="' + LINE + '" stroke-dasharray="4 4"/>' +
+          '<text x="' + x + '" y="227" text-anchor="middle" font-size="13" fill="' + INK + '">' + (n > 1 ? n : '') + 'T½</text>' +
+          '<text x="52" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="' + INK + '">N₀/' + Math.pow(2, n) + '</text>';
+      });
+      return '<svg viewBox="0 0 520 250" role="img" aria-label="' + esc(mn ? 'Задралын муруй' : 'Decay curve') + '">' +
+        axes(60, 15, 420, 195, '', 'N') + marks +
+        '<text x="480" y="244" text-anchor="end" font-size="13" fill="' + MUTED + '">' + esc(mn ? 'хугацаа' : 'time') + '</text>' +
+        '<text x="52" y="34" text-anchor="end" font-size="12" fill="' + INK + '">N₀</text>' +
+        '<path d="' + d + '" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+        '</svg>';
+    },
+    hr: function (l) {
+      var mn = l === 'mn';
+      return '<svg viewBox="0 0 560 320" role="img" aria-label="' + esc(mn ? 'Герцшпрунг–Расселын диаграм' : 'Hertzsprung–Russell diagram') + '">' +
+        '<line x1="80" y1="270" x2="520" y2="270" stroke="' + INK + '" stroke-width="1.5"/><line x1="80" y1="270" x2="80" y2="20" stroke="' + INK + '" stroke-width="1.5"/>' +
+        '<text x="88" y="26" font-size="13" fill="' + MUTED + '">' + esc(mn ? 'гэрэлтэлт / L☉' : 'luminosity / L☉') + '</text>' +
+        '<text x="520" y="308" text-anchor="end" font-size="13" fill="' + MUTED + '">' + esc(mn ? '← гадаргын температур / K' : '← surface temperature / K') + '</text>' +
+        [['10⁴', 60], ['10²', 110], ['1', 160], ['10⁻²', 210], ['10⁻⁴', 260]].map(function (t) { return '<text x="72" y="' + (t[1] + 4) + '" text-anchor="end" font-size="12" fill="' + MUTED + '">' + t[0] + '</text>'; }).join('') +
+        [['30 000', 110], ['10 000', 230], ['6 000', 330], ['3 000', 470]].map(function (t) { return '<text x="' + t[1] + '" y="287" text-anchor="middle" font-size="12" fill="' + MUTED + '">' + t[0] + '</text>'; }).join('') +
+        '<path d="M105 50 C200 110 300 150 380 190 S470 240 500 258" fill="none" stroke="' + BLUE + '" stroke-width="14" stroke-linecap="round" stroke-opacity="0.35"/>' +
+        '<text x="150" y="130" font-size="13" font-weight="600" fill="' + BLUE + '" transform="rotate(27 150 130)">' + esc(mn ? 'гол дараалал' : 'main sequence') + '</text>' +
+        '<ellipse cx="420" cy="105" rx="55" ry="22" fill="' + ORANGE + '" fill-opacity="0.3"/><text x="420" y="109" text-anchor="middle" font-size="13" fill="' + INK + '">' + esc(mn ? 'улаан аварга' : 'red giants') + '</text>' +
+        '<ellipse cx="380" cy="45" rx="110" ry="14" fill="' + ORANGE + '" fill-opacity="0.18"/><text x="380" y="49" text-anchor="middle" font-size="13" fill="' + INK + '">' + esc(mn ? 'хэт аварга' : 'supergiants') + '</text>' +
+        '<ellipse cx="200" cy="235" rx="55" ry="15" fill="' + LINE + '" fill-opacity="0.6"/><text x="200" y="239" text-anchor="middle" font-size="13" fill="' + INK + '">' + esc(mn ? 'цагаан одой' : 'white dwarfs') + '</text>' +
+        '<circle cx="335" cy="160" r="5" fill="' + ORANGE + '"/><text x="345" y="150" font-size="13" fill="' + INK + '">' + esc(mn ? 'Нар' : 'Sun') + '</text>' +
         '</svg>';
     },
     spacetime: function (l) {

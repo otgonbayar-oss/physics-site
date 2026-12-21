@@ -158,7 +158,10 @@
   // Theme (A, B, …) and unit pills for pages that list units by id like "B.3".
   var THEME_NAMES = {
     A: { mn: 'Орон зай, цаг хугацаа, хөдөлгөөн', en: 'Space, time and motion' },
-    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' }
+    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' },
+    C: { mn: 'Долгионы шинж', en: 'Wave behaviour' },
+    D: { mn: 'Орон', en: 'Fields' },
+    E: { mn: 'Цөмийн ба квант физик', en: 'Nuclear and quantum physics' }
   };
   function themePills(ids, current, l) {
     var mn = l === 'mn', th = current.charAt(0);

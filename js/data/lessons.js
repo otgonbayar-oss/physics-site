@@ -2439,7 +2439,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -2578,7 +2578,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -2679,7 +2679,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -2795,7 +2795,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -2888,7 +2888,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -2996,7 +2996,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3135,7 +3135,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3272,7 +3272,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3404,7 +3404,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3513,7 +3513,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3628,7 +3628,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3737,7 +3737,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3852,7 +3852,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
@@ -3945,7 +3945,7 @@ window.LESSONS = {
    "sim": false,
    "done": 0,
    "featn": 0,
-   "quiz": false,
+   "quiz": true,
    "start": true,
    "lessons": [
     {
