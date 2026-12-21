@@ -13,6 +13,7 @@
     lesson: null, si: null, tab: 0,
     mode: params.get('mode') === 'slides' ? 'slides' : 'video',
     vkey: null, vt: 0, vstart: false, vplay: false,
+    busy: false, // an admin upload is in progress
     uploads: {} // lesson key -> { url, kind, name }, only for this visit
   };
   var timer = null;
@@ -97,20 +98,41 @@
     return h;
   }
 
+  var PLUS = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2447D8" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>';
+  function isAdmin() { return !!PH.auth.profile && PH.auth.profile.role === 'admin'; }
+
+  // Admin controls under the player or the slides: files are saved for everyone.
+  function adminBar(c, kind, saved) {
+    var mn = c.lang === 'mn', video = kind === 'video';
+    var add = video ? (mn ? 'Видео эсвэл зураг оруулах' : 'Upload video or photo') : (mn ? 'Презентац оруулах (PDF)' : 'Upload presentation (PDF)');
+    var swap = video ? (mn ? 'Бичлэгийг солих' : 'Replace the video') : (mn ? 'Презентацыг солих' : 'Replace the presentation');
+    var note = state.busy ? (mn ? 'Хуулж байна… Хуудсаа бүү хаагаарай.' : 'Uploading… Please keep this page open.')
+      : saved ? (mn ? 'Хадгалагдсан файл: ' : 'Saved file: ') + saved.name + (mn ? ' · бүх хэрэглэгчид харагдана.' : ' · visible to everyone.')
+      : (mn ? 'Оруулсан файл хадгалагдаж, бүх хэрэглэгчид харагдана. 50 MB хүртэл.' : 'The file is saved and shown to everyone. Up to 50 MB.');
+    return '<div class="row" style="align-items: center; gap: 10px 14px">' +
+      '<label class="upload">' + PLUS + '<span>' + (saved ? swap : add) + '</span><input type="file" accept="' + (video ? 'video/*,image/*' : '.pdf,application/pdf,image/*,.pptx,.ppt') + '" data-change="saveMedia" data-arg="' + kind + '"' + (state.busy ? ' disabled' : '') + '></label>' +
+      (saved ? '<button type="button" class="btn btn-quiet" data-click="removeMedia" data-arg="' + kind + '"' + (state.busy ? ' disabled' : '') + '>' + (mn ? 'Устгах' : 'Delete') + '</button>' : '') +
+      '<span role="status" style="flex: 1 1 240px; font-size: 13px" class="muted">' + esc(note) + '</span></div>';
+  }
+
   function videoHTML(c, t) {
-    var mn = c.lang === 'mn', up = state.uploads[c.key];
+    var mn = c.lang === 'mn', saved = PH.media(c.id, c.li, 'video'), local = state.uploads[c.key];
+    // A file the admin saved wins; otherwise a file picked just for this visit.
+    var up = saved ? { url: saved.url, kind: saved.mime.indexOf('image') === 0 ? 'image' : 'video', name: saved.name } : local;
     var playing = state.vkey === c.key && state.vstart && state.vplay && !up;
     var h = '<div class="player"><div id="scene">' + sceneHTML(c) + '</div>';
     if (!playing && !up) h += '<button type="button" class="play-btn" data-click="play" aria-label="' + esc(t.k14) + '"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#2447D8"></path></svg></button>';
     if (playing) h += '<button type="button" class="pause-btn" data-click="pause" aria-label="' + (mn ? 'Түр зогсоох' : 'Pause') + '"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="#FFFFFF"></path></svg></button>';
-    if (up && up.kind === 'video') h += '<video class="player-media" src="' + esc(up.url) + '" controls playsinline></video>';
+    if (up && up.kind === 'video') h += '<video class="player-media" src="' + esc(up.url) + '" controls playsinline preload="metadata"></video>';
     if (up && up.kind === 'image') h += '<img class="player-media" src="' + esc(up.url) + '" alt="' + esc(up.name) + '">';
     h += '</div>';
-    h += '<div class="row" style="align-items: center; gap: 10px 14px">' +
-      '<label class="upload"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2447D8" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>' +
-      '<span>' + (mn ? 'Видео эсвэл зураг нэмэх' : 'Add video or photo') + '</span><input type="file" accept="video/*,image/*" data-change="upload"></label>' +
-      (up ? '<button type="button" class="btn btn-quiet" data-click="removeUpload">' + (mn ? 'Нэмснийг хасах' : 'Remove it') + '</button>' : '') +
-      '<span style="flex: 1 1 240px; font-size: 13px" class="muted">' + esc(up ? (mn ? 'Нэмсэн файл: ' : 'Added file: ') + up.name : (mn ? 'Өөрийн бичсэн хичээлийн бичлэгийг энэ хичээлд нэмнэ.' : 'Add your own recording to this lesson.')) + '</span></div>';
+    if (isAdmin()) h += adminBar(c, 'video', saved);
+    else if (!saved) {
+      h += '<div class="row" style="align-items: center; gap: 10px 14px">' +
+        '<label class="upload">' + PLUS + '<span>' + (mn ? 'Видео эсвэл зураг нэмэх' : 'Add video or photo') + '</span><input type="file" accept="video/*,image/*" data-change="upload"></label>' +
+        (local ? '<button type="button" class="btn btn-quiet" data-click="removeUpload">' + (mn ? 'Нэмснийг хасах' : 'Remove it') + '</button>' : '') +
+        '<span style="flex: 1 1 240px; font-size: 13px" class="muted">' + esc(local ? (mn ? 'Нэмсэн файл: ' : 'Added file: ') + local.name : (mn ? 'Өөрийн бичсэн хичээлийн бичлэгийг энэ хичээлд нэмнэ. Зөвхөн танд, энэ удаа харагдана.' : 'Add your own recording to this lesson. Only you see it, for this visit.')) + '</span></div>';
+    }
     if (c.id === 'A.1' && c.li === 0) {
       h += '<a href="' + NARRATED + '" target="_blank" rel="noopener" style="align-self: flex-start; display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600">' +
         (mn ? 'Англи өгүүлэмж, хөгжимтэй хувилбарыг шинэ цонхонд нээх' : 'Open the narrated version with music in a new tab') + '</a>';
@@ -120,7 +142,25 @@
 
   /* ---------- slides ---------- */
 
+  // A presentation file the admin saved for this lesson.
+  function savedSlidesHTML(c, m) {
+    var mn = c.lang === 'mn', open = mn ? 'Презентацыг шинэ цонхонд нээх' : 'Open the presentation in a new tab';
+    var link = '<a href="' + esc(m.url) + '" target="_blank" rel="noopener" style="align-self: flex-start; display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600">' + open + '</a>';
+    if (m.mime.indexOf('image') === 0) return '<div class="slide-frame"><img src="' + esc(m.url) + '" alt="' + esc(m.name) + '"></div>';
+    if (m.mime === 'application/pdf') {
+      return '<div class="slide-frame pdf"><iframe src="' + esc(m.url) + '#view=FitH" title="' + esc(m.name) + '"></iframe></div>' + link;
+    }
+    return '<div class="no-slides"><div style="font-family: var(--display); font-weight: 700; font-size: 22px">' + esc(m.name) + '</div>' +
+      '<div class="muted" style="font-size: 15px">' + (mn ? 'Энэ төрлийн файлыг хуудсан дээр шууд үзүүлэх боломжгүй. Татаж аваад нээнэ үү.' : 'This file type cannot be shown on the page. Download it to open.') + '</div>' +
+      '<a class="btn btn-primary" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + (mn ? 'Татаж авах' : 'Download') + '</a></div>';
+  }
+
   function slidesHTML(c, t) {
+    var saved = PH.media(c.id, c.li, 'slides');
+    return (saved ? savedSlidesHTML(c, saved) : builtInSlidesHTML(c, t)) + (isAdmin() ? adminBar(c, 'slides', saved) : '');
+  }
+
+  function builtInSlidesHTML(c, t) {
     if (!c.deck) {
       return '<div class="no-slides"><div style="font-family: var(--display); font-weight: 700; font-size: 22px">' + esc(t.k19) + '</div><div class="muted" style="font-size: 15px">' + esc(t.k20) + '</div></div>';
     }
@@ -217,7 +257,7 @@
   function stop() { if (timer) { window.clearTimeout(timer); timer = null; } }
   function resetVideo() { stop(); state.vstart = false; state.vplay = false; state.vt = 0; }
 
-  PH.loadContent(['overrides']);
+  PH.loadContent(['overrides', 'media']);
 
   var app = PH.page({
     title: function (l) { var c = ctx(l); return c.cur.t[l] + ' · ' + I18N.lesson[l].k0; },
@@ -262,6 +302,20 @@
         stop(); state.vplay = false;
         state.uploads[key] = { url: URL.createObjectURL(fl), kind: (fl.type || '').indexOf('image') === 0 ? 'image' : 'video', name: fl.name || '' };
         app.refresh();
+      },
+      saveMedia: function (kind, e) {
+        var fl = e.target.files && e.target.files[0], c = ctx(PH.lang());
+        if (!fl || state.busy) return;
+        stop(); state.vplay = false; state.busy = true; app.refresh();
+        PH.saveMedia(c.id, c.li, kind, fl).then(function (ok) {
+          state.busy = false; app.refresh();
+          if (ok) PH.notify(PH.lang() === 'mn' ? 'Хадгалагдлаа. Одоо бүх хэрэглэгчид харагдана.' : 'Saved. Everyone can see it now.');
+        });
+      },
+      removeMedia: function (kind) {
+        var c = ctx(PH.lang());
+        if (!window.confirm(PH.lang() === 'mn' ? 'Хадгалсан файлыг устгах уу? Бүх хэрэглэгчээс алга болно.' : 'Delete the saved file? It disappears for everyone.')) return;
+        PH.removeMedia(c.id, c.li, kind).then(function (ok) { if (ok) PH.notify(PH.lang() === 'mn' ? 'Устгагдлаа.' : 'Deleted.'); });
       },
       removeUpload: function () {
         var key = ctx(PH.lang()).key, up = state.uploads[key];

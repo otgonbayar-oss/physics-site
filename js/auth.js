@@ -9,7 +9,8 @@
 
   PH.sb = sb;
   A.configured = !!sb;
-  PH.content = { questions: [], overrides: {} };
+  PH.content = { questions: [], overrides: {}, media: {} };
+  var BUCKET = 'lesson-media', MAX_MB = 50;
 
   function fail(error) {
     if (error) { PH.notify((PH.lang() === 'mn' ? 'Алдаа: ' : 'Error: ') + error.message); }
@@ -19,6 +20,9 @@
 
   PH.isDone = function (unit, i) { return !!(A.done[unit] && A.done[unit][i]); };
   PH.doneCount = function (unit) { return A.done[unit] ? Object.keys(A.done[unit]).length : 0; };
+
+  // Saved video or presentation of a lesson (kind: 'video' | 'slides'), or undefined.
+  PH.media = function (unit, i, kind) { return PH.content.media[unit + ':' + i + ':' + kind]; };
 
   // A teacher's question in the same shape as the built-in ones.
   PH.questionShape = function (q) {
@@ -98,6 +102,36 @@
     q.then(function (r) { fail(r.error); });
   };
 
+  // Admin: store a file for a lesson so every visitor sees it. Resolves true on success.
+  PH.saveMedia = function (unit, i, kind, file) {
+    var mn = PH.lang() === 'mn';
+    if (file.size > MAX_MB * 1024 * 1024) {
+      PH.notify(mn ? 'Файл ' + MAX_MB + ' MB-аас том байна. Жижигрүүлээд дахин оруулна уу.' : 'The file is larger than ' + MAX_MB + ' MB. Make it smaller and try again.');
+      return Promise.resolve(false);
+    }
+    var old = PH.media(unit, i, kind);
+    var ext = (/\.([A-Za-z0-9]{1,8})$/.exec(file.name || '') || [])[1] || 'bin';
+    var path = unit + '/' + i + '/' + kind + '-' + Date.now() + '.' + ext.toLowerCase();
+    return sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, cacheControl: '3600' }).then(function (r) {
+      if (!fail(r.error)) return false;
+      return sb.from('lesson_media').upsert({ unit: unit, lesson: i, kind: kind, path: path, name: (file.name || '').slice(0, 200), mime: (file.type || '').slice(0, 100) }, { onConflict: 'unit,lesson,kind' }).then(function (r2) {
+        if (!fail(r2.error)) { sb.storage.from(BUCKET).remove([path]); return false; }
+        if (old) sb.storage.from(BUCKET).remove([old.path]);
+        return PH.loadContent(['media']).then(function () { return true; });
+      });
+    });
+  };
+
+  PH.removeMedia = function (unit, i, kind) {
+    var old = PH.media(unit, i, kind);
+    if (!old) return Promise.resolve(false);
+    return sb.from('lesson_media').delete().eq('unit', unit).eq('lesson', i).eq('kind', kind).then(function (r) {
+      if (!fail(r.error)) return false;
+      sb.storage.from(BUCKET).remove([old.path]);
+      return PH.loadContent(['media']).then(function () { return true; });
+    });
+  };
+
   PH.saveAttempt = function (unit, key, correct) {
     if (!A.profile) return;
     sb.from('quiz_attempts').insert({ unit: unit, q_key: key, correct: correct }).then(function (r) { fail(r.error); });
@@ -116,6 +150,16 @@
         if (!r.data) return;
         PH.content.overrides = {};
         r.data.forEach(function (o) { PH.content.overrides[o.unit + ':' + o.lesson] = o; });
+      }));
+    }
+    if (what.indexOf('media') >= 0) {
+      jobs.push(sb.from('lesson_media').select('*').then(function (r) {
+        if (!r.data) return; // table missing until supabase/media.sql has been run
+        PH.content.media = {};
+        r.data.forEach(function (m) {
+          m.url = sb.storage.from(BUCKET).getPublicUrl(m.path).data.publicUrl;
+          PH.content.media[m.unit + ':' + m.lesson + ':' + m.kind] = m;
+        });
       }));
     }
     return Promise.all(jobs).then(PH.refreshAll);
