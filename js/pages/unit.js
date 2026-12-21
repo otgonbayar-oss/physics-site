@@ -2,8 +2,7 @@
 (function () {
   'use strict';
   var esc = PH.esc, tr = PH.tr;
-  var ORDER = ['A.1', 'A.2', 'A.3', 'A.4', 'A.5'];
-  var THEME = { mn: 'IB DP Физик  /  Сэдэв A. Орон зай, цаг хугацаа, хөдөлгөөн', en: 'IB DP Physics  /  Theme A. Space, time and motion' };
+  var ORDER = Object.keys(UNITS); // A.1 … B.5
   var KIND = { l: { mn: 'Хичээл', en: 'Lesson' }, p: { mn: 'Туршилт', en: 'Practical' }, a: { mn: 'Үнэлгээ', en: 'Assessment' } };
   var PAGE = { 'Lesson.dc.html': 'lesson.html', 'Lab.dc.html': 'lab.html', 'Quiz.dc.html': 'quiz.html' };
 
@@ -16,7 +15,8 @@
     var t = I18N.unit[l], mn = l === 'mn';
     var id = unitId(), u = UNITS[id], n = u.lessons.length;
 
-    var picker = PH.pills(ORDER.map(function (k) { return { id: k, label: k, on: k === id }; }), t.k2, t.k8, 'pickUnit');
+    var picker = '<div class="col" style="gap: 10px">' + PH.themePills(ORDER, id, l) +
+      PH.pills(ORDER.filter(function (k) { return k.charAt(0) === id.charAt(0); }).map(function (k) { return { id: k, label: k, on: k === id }; }), t.k2, t.k8, 'pickUnit') + '</div>';
 
     var rows = u.lessons.map(function (r, i) {
       var done = PH.isDone(id, i), now = i === u.feat.n, title = PH.lessonText(id, i, r.t).title;
@@ -44,14 +44,14 @@
       '<div class="card col" style="gap: 6px"><h2 class="card-title" style="padding-bottom: 4px">' + esc(t.k14) + '</h2>' +
       u.res.map(function (x) { return '<div style="font-size: 14px; line-height: 1.5" class="muted">' + esc(tr(x, l)) + '</div>'; }).join('') +
       '<div class="row" style="gap: 8px; padding-top: 8px">' +
-      '<a class="btn btn-dark" href="theory.html">' + esc(t.k3) + '</a>' +
+      '<a class="btn btn-dark" href="theory.html?unit=' + id + '">' + esc(t.k3) + '</a>' +
       '<a class="btn btn-primary" href="quiz.html">' + esc(t.k6) + '</a>' +
       (u.sim ? '<a class="btn btn-outline" href="lab.html">' + esc(t.k15) + '</a>' : '') +
       '</div></div>';
 
     return PH.header('unit') +
       '<main class="wrap page">' + picker +
-      '<div class="col" style="gap: 10px"><div class="crumb">' + esc(THEME[l]) + '</div>' +
+      '<div class="col" style="gap: 10px"><div class="crumb">' + esc(PH.themeCrumb(id, l)) + '</div>' +
       '<h1 class="page-title">' + esc(id + ' ' + u.t[l] + (u.hl ? ' · HL' : '')) + '</h1>' +
       '<p class="lead">' + esc(u.intro[l]) + '</p>' +
       '<div class="row" style="gap: 8px">' + u.chips.map(function (c) { return '<span class="tag">' + esc(c[l]) + '</span>'; }).join('') + '</div></div>' +
@@ -71,6 +71,7 @@
     render: render,
     actions: {
       pickUnit: function (id) { PH.store.set('physics-unit', id); app.refresh(); },
+      pickTheme: function (c) { var k = ORDER.filter(function (x) { return x.charAt(0) === c; })[0]; if (k) { PH.store.set('physics-unit', k); app.refresh(); } },
       openLesson: function (i) { PH.store.set('physics-lesson', unitId() + ':' + i); }
     }
   });

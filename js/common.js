@@ -155,5 +155,23 @@
       }).join('') + '</div>';
   }
 
-  window.PH = { auth: auth, ROLE: ROLE, refreshAll: refreshAll, notify: notify, store: store, lang: lang, esc: esc, tr: tr, header: header, page: page, pills: pills, reducedMotion: reducedMotion };
+  // Theme (A, B, …) and unit pills for pages that list units by id like "B.3".
+  var THEME_NAMES = {
+    A: { mn: 'Орон зай, цаг хугацаа, хөдөлгөөн', en: 'Space, time and motion' },
+    B: { mn: 'Бодисын бөөмлөг шинж', en: 'The particulate nature of matter' }
+  };
+  function themePills(ids, current, l) {
+    var mn = l === 'mn', th = current.charAt(0);
+    var codes = [];
+    ids.forEach(function (k) { if (codes.indexOf(k.charAt(0)) < 0) codes.push(k.charAt(0)); });
+    if (codes.length < 2) return '';
+    return pills(codes.map(function (c) { return { id: c, label: c + (THEME_NAMES[c] ? ' · ' + THEME_NAMES[c][l] : ''), on: c === th }; }),
+      mn ? 'Сэдэв' : 'Theme', mn ? 'Сэдэв сонгох' : 'Choose theme', 'pickTheme');
+  }
+  function themeCrumb(id, l) {
+    var th = id.charAt(0);
+    return (l === 'mn' ? 'IB DP Физик  /  Сэдэв ' : 'IB DP Physics  /  Theme ') + th + '. ' + (THEME_NAMES[th] ? THEME_NAMES[th][l] : '');
+  }
+
+  window.PH = { themePills: themePills, themeCrumb: themeCrumb, THEME_NAMES: THEME_NAMES, auth: auth, ROLE: ROLE, refreshAll: refreshAll, notify: notify, store: store, lang: lang, esc: esc, tr: tr, header: header, page: page, pills: pills, reducedMotion: reducedMotion };
 })();

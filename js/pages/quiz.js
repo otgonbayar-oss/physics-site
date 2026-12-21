@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var esc = PH.esc;
-  var ORDER = ['A.1', 'A.2', 'A.3', 'A.4', 'A.5'];
+  var ORDER = Object.keys(QUIZ); // A.1 … B.5
   var LETTERS = ['A', 'B', 'C', 'D'];
   var state = { i: 0, picked: null, checked: false };
 
@@ -47,7 +47,8 @@
 
     return PH.header('quiz') +
       '<main class="wrap page">' +
-      PH.pills(ORDER.map(function (k) { return { id: k, label: k, on: k === id }; }), t.k2, t.k8, 'pickUnit') +
+      '<div class="col" style="gap: 10px">' + PH.themePills(ORDER, id, l) +
+      PH.pills(ORDER.filter(function (k) { return k.charAt(0) === id.charAt(0); }).map(function (k) { return { id: k, label: k, on: k === id }; }), t.k2, t.k8, 'pickUnit') + '</div>' +
       '<div class="col" style="gap: 8px"><div class="crumb">' + esc((mn ? 'IB DP Физик  /  ' : 'IB DP Physics  /  ') + id + ' ' + u.t[l]) + '</div>' +
       '<h1 class="page-title">' + esc(id + (mn ? ' асуултын сан' : ' question bank')) + '</h1><p class="lead">' + esc(t.k10) + '</p></div>' +
       '<div class="row" style="gap: 24px; align-items: flex-start">' +
@@ -82,6 +83,7 @@
     render: render,
     actions: {
       pickUnit: function (id) { PH.store.set('physics-unit', id); state = { i: 0, picked: null, checked: false }; app.refresh(); },
+      pickTheme: function (c) { var k = ORDER.filter(function (x) { return x.charAt(0) === c; })[0]; if (k) { PH.store.set('physics-unit', k); state = { i: 0, picked: null, checked: false }; app.refresh(); } },
       pick: function (j) { if (!state.checked) { state.picked = parseInt(j, 10); app.refresh(); } },
       check: function () {
         if (state.picked === null) return;

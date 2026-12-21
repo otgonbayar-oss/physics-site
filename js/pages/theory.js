@@ -250,8 +250,8 @@
       u.sections.map(function (s, i) { return '<a class="th-toc" href="#sec-' + esc(s.id) + '"><span>' + (i + 1) + '</span>' + esc(s.t[l]) + '</a>'; }).join('') +
       '<div class="row" style="gap: 8px; padding-top: 12px">' +
       '<a class="btn btn-dark" href="lesson.html" data-click="goUnit">' + esc(w.lesson) + '</a>' +
-      (th === 'A' ? '<a class="btn btn-primary" href="quiz.html" data-click="goUnit">' + esc(w.quiz) + '</a>' +
-        '<a class="btn btn-outline" href="unit.html" data-click="goUnit">' + esc(w.unit) + '</a>' : '') + '</div></div></aside>';
+      '<a class="btn btn-primary" href="quiz.html" data-click="goUnit">' + esc(w.quiz) + '</a>' +
+      '<a class="btn btn-outline" href="unit.html" data-click="goUnit">' + esc(w.unit) + '</a></div></div></aside>';
 
     return PH.header('theory') +
       '<main class="wrap page" id="top">' + picker +

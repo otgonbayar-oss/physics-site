@@ -50,7 +50,7 @@
       return '<div class="step"><div class="step-num">' + (i + 1) + '</div><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></div>';
     }).join('');
 
-    var units = [[t.m30, t.m31, 'unit.html', 'A.1'], [t.m32, t.m33], [t.m34, t.m35], [t.m36, t.m37], [t.m38, t.m39]].map(function (u) {
+    var units = [[t.m30, t.m31, 'unit.html', 'A.1'], [t.m32, t.m33, 'unit.html', 'A.2'], [t.m34, t.m35, 'unit.html', 'A.3'], [t.m36, t.m37, 'unit.html', 'B.1'], [t.m38, t.m39, 'unit.html', 'B.3']].map(function (u) {
       var title = u[2]
         ? '<a href="' + u[2] + '" data-click="openUnit" data-arg="' + u[3] + '" style="color: inherit">' + esc(u[0]) + '</a>'
         : esc(u[0]);
