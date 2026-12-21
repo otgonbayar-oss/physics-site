@@ -104,13 +104,13 @@
   // Admin controls under the player or the slides: files are saved for everyone.
   function adminBar(c, kind, saved) {
     var mn = c.lang === 'mn', video = kind === 'video';
-    var add = video ? (mn ? 'Видео эсвэл зураг оруулах' : 'Upload video or photo') : (mn ? 'Презентац оруулах (PDF)' : 'Upload presentation (PDF)');
+    var add = video ? (mn ? 'Видео эсвэл зураг оруулах' : 'Upload video or photo') : (mn ? 'Презентац оруулах (PPT, PDF)' : 'Upload presentation (PPT, PDF)');
     var swap = video ? (mn ? 'Бичлэгийг солих' : 'Replace the video') : (mn ? 'Презентацыг солих' : 'Replace the presentation');
     var note = state.busy ? (mn ? 'Хуулж байна… Хуудсаа бүү хаагаарай.' : 'Uploading… Please keep this page open.')
       : saved ? (mn ? 'Хадгалагдсан файл: ' : 'Saved file: ') + saved.name + (mn ? ' · бүх хэрэглэгчид харагдана.' : ' · visible to everyone.')
       : (mn ? 'Оруулсан файл хадгалагдаж, бүх хэрэглэгчид харагдана. 50 MB хүртэл.' : 'The file is saved and shown to everyone. Up to 50 MB.');
     return '<div class="row" style="align-items: center; gap: 10px 14px">' +
-      '<label class="upload">' + PLUS + '<span>' + (saved ? swap : add) + '</span><input type="file" accept="' + (video ? 'video/*,image/*' : '.pdf,application/pdf,image/*,.pptx,.ppt') + '" data-change="saveMedia" data-arg="' + kind + '"' + (state.busy ? ' disabled' : '') + '></label>' +
+      '<label class="upload">' + PLUS + '<span>' + (saved ? swap : add) + '</span><input type="file" accept="' + (video ? 'video/*,image/*' : '.pptx,.ppt,.ppsx,.pps,.pdf,application/pdf,image/*') + '" data-change="saveMedia" data-arg="' + kind + '"' + (state.busy ? ' disabled' : '') + '></label>' +
       (saved ? '<button type="button" class="btn btn-quiet" data-click="removeMedia" data-arg="' + kind + '"' + (state.busy ? ' disabled' : '') + '>' + (mn ? 'Устгах' : 'Delete') + '</button>' : '') +
       '<span role="status" style="flex: 1 1 240px; font-size: 13px" class="muted">' + esc(note) + '</span></div>';
   }
@@ -147,6 +147,13 @@
     var mn = c.lang === 'mn', open = mn ? 'Презентацыг шинэ цонхонд нээх' : 'Open the presentation in a new tab';
     var link = '<a href="' + esc(m.url) + '" target="_blank" rel="noopener" style="align-self: flex-start; display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600">' + open + '</a>';
     if (m.mime.indexOf('image') === 0) return '<div class="slide-frame"><img src="' + esc(m.url) + '" alt="' + esc(m.name) + '"></div>';
+    // PowerPoint: shown through Microsoft's free online viewer, which reads the public file link.
+    if (/\.(pptx?|ppsx?)$/i.test(m.path) || /powerpoint|presentationml/i.test(m.mime)) {
+      var office = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(m.url);
+      return '<div class="slide-frame ppt"><iframe src="' + esc(office) + '" title="' + esc(m.name) + '" allowfullscreen></iframe></div>' +
+        '<div class="row" style="gap: 6px 20px">' + link.replace(esc(m.url), esc(office)) +
+        '<a href="' + esc(m.url) + '" download style="display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600">' + (mn ? 'Файлыг татаж авах' : 'Download the file') + '</a></div>';
+    }
     if (m.mime === 'application/pdf') {
       return '<div class="slide-frame pdf"><iframe src="' + esc(m.url) + '#view=FitH" title="' + esc(m.name) + '"></iframe></div>' + link;
     }

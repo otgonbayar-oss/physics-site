@@ -277,5 +277,6 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 /* Saved presentation (PDF) on the lesson page */
 .slide-frame.pdf { aspect-ratio: 4 / 3; }
+.slide-frame.ppt { aspect-ratio: auto; height: clamp(320px, 56vw, 620px); }
 .slide-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .upload input:disabled { cursor: default; }
