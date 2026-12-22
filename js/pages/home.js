@@ -46,8 +46,8 @@
         '<h3>' + esc(f[3]) + '</h3></a>';
     }).join('');
 
-    var steps = [[t.m21, t.m22], [t.m23, t.m24], [t.m25, t.m26], [t.m27, t.m28]].map(function (s, i) {
-      return '<div class="step"><div class="step-num">' + (i + 1) + '</div><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></div>';
+    var steps = [t.m21, t.m23, t.m25, t.m27].map(function (s, i) {
+      return '<div class="step"><div class="step-num">' + (i + 1) + '</div><h3>' + esc(s) + '</h3></div>';
     }).join('');
 
     var units = [[t.m30, t.m31, 'unit.html', 'A.1'], [t.m32, t.m33, 'unit.html', 'A.2'], [t.m34, t.m35, 'unit.html', 'A.3'], [t.m36, t.m37, 'unit.html', 'B.1'], [t.m38, t.m39, 'unit.html', 'B.3']].map(function (u) {
