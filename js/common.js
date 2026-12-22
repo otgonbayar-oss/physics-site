@@ -24,7 +24,7 @@
   // Pick the right language from {mn, en} objects; plain strings pass through.
   function tr(x, l) { return (x && typeof x === 'object') ? x[l || lang()] : x; }
 
-  var LOGO = '<img src="assets/img/logo.png" alt="" width="45" height="38" style="display: block">';
+  var LOGO = '<img src="assets/img/logo.png" alt="" width="77" height="38" style="display: block">';
 
   // Pages of the site. "Course" goes to the unit list on the home page and
   // "Theory" opens the written notes (theory.html).
