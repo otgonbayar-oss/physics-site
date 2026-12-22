@@ -111,8 +111,8 @@ p { margin: 0; }
 .feature p, .unit-card p, .step p { font-size: 15px; line-height: 1.5; color: var(--muted); }
 .band { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .band .section { padding-top: 56px; padding-bottom: 56px; }
-.step { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.step-num { font-family: var(--display); font-weight: 800; font-size: 40px; color: var(--blue); }
+.step { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.step-num { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; color: var(--blue); }
 .step h3 { font-size: 19px; font-weight: 700; }
 .unit-card { flex: 1 1 320px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
 .unit-card.dark { background: var(--ink); border-color: var(--ink); }
