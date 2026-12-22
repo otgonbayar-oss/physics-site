@@ -24,10 +24,7 @@
   // Pick the right language from {mn, en} objects; plain strings pass through.
   function tr(x, l) { return (x && typeof x === 'object') ? x[l || lang()] : x; }
 
-  var LOGO = '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2447D8" stroke-width="1.6">' +
-    '<circle cx="12" cy="12" r="1.8" fill="#2447D8"></circle><ellipse cx="12" cy="12" rx="10" ry="4"></ellipse>' +
-    '<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse>' +
-    '<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"></ellipse></svg>';
+  var LOGO = '<img src="assets/img/logo.png" alt="" width="45" height="38" style="display: block">';
 
   // Pages of the site. "Course" goes to the unit list on the home page and
   // "Theory" opens the written notes (theory.html).
