@@ -103,7 +103,7 @@ p { margin: 0; }
 
 .section { padding-top: 24px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 28px; }
 .section-title { font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: -0.01em; }
-.feature { flex: 1 1 230px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: var(--ink); }
+.feature { flex: 1 1 230px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; text-decoration: none; color: var(--ink); }
 .feature:hover { color: var(--ink); border-color: var(--blue); }
 .feature-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--blue-soft); display: flex; align-items: center; justify-content: center; }
 .feature-icon.orange { background: var(--orange-soft); }
