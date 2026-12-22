@@ -61,7 +61,7 @@
       '<main>' +
       '<section class="wrap hero">' +
       '<div class="hero-text"><div class="hero-badge">' + esc(t.m6) + '</div>' +
-      '<h1>' + esc(t.m7) + '</h1><p class="hero-lead">' + esc(t.m8) + '</p>' +
+      '<h1>' + esc(t.m7) + '</h1>' +
       '<div class="row" style="gap: 12px">' +
       '<a id="start" class="btn btn-lg btn-primary" href="unit.html">' + esc(t.m9) + '</a>' +
       '<a class="btn btn-lg btn-ghost" href="lab.html">' + esc(t.m10) + '</a></div></div>' +
