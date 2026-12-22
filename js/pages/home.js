@@ -37,13 +37,13 @@
   function render(l) {
     var t = I18N.main[l];
     var features = [
-      ['lesson.html', 'video', '', t.m1, t.m15],
-      ['lab.html', 'lab', ' orange', t.m16, t.m17],
-      ['quiz.html', 'pencil', '', t.m3, t.m18],
-      ['quiz.html', 'list', ' orange', t.m4, t.m19]
+      ['lesson.html', 'video', '', t.m1],
+      ['lab.html', 'lab', ' orange', t.m16],
+      ['quiz.html', 'pencil', '', t.m3],
+      ['quiz.html', 'list', ' orange', t.m4]
     ].map(function (f) {
       return '<a class="feature" href="' + f[0] + '"><div class="feature-icon' + f[2] + '">' + ICONS[f[1]] + '</div>' +
-        '<h3>' + esc(f[3]) + '</h3><p>' + esc(f[4]) + '</p></a>';
+        '<h3>' + esc(f[3]) + '</h3></a>';
     }).join('');
 
     var steps = [[t.m21, t.m22], [t.m23, t.m24], [t.m25, t.m26], [t.m27, t.m28]].map(function (s, i) {
